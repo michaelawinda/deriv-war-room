@@ -1,0 +1,7 @@
+python-deriv-api
+aiohttp
+numpy
+pandas
+pandas-ta
+streamlit
+streamlit-autorefresh
