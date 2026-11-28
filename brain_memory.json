@@ -30,7 +30,10 @@
   "recent_logs": [
     "[19:44 UTC] ERROR: 520, message='Invalid response status', url='wss://ws.derivws.com/websockets/v3?app_id=355AxuPGeksyIrMZf56N6'",
     "[19:55 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
-    "[19:55 UTC] DAILY LOSS LIMIT HIT ($-9527.89)"
+    "[19:55 UTC] DAILY LOSS LIMIT HIT ($-9527.89)",
+    "[20:11 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
+    "[20:11 UTC] Today's realized P&L from contracts: $-9527.89 (limit $-250.00)",
+    "[20:11 UTC] DAILY LOSS LIMIT HIT ($-9527.89)"
   ],
   "agent_debates": []
 }
