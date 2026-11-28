@@ -432,9 +432,14 @@ Balance: `${balance:.2f}`""")
         finally:
             save_memory(mem)
             try:
+                await api.disconnect()
+            except Exception:
+                pass
+            try:
                 await api.clear()
             except Exception:
                 pass
 
 if __name__ == "__main__":
     asyncio.run(run_cycle())
+    os._exit(0)
