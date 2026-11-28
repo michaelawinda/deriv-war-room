@@ -2,6 +2,7 @@
 """
 Deriv War Room Bot - Professional Multipliers
 Forex + Crypto | Rich Telegram | Agent Debates
+Uses pure aiohttp WebSocket (no deriv-api library)
 """
 
 import asyncio
@@ -16,11 +17,10 @@ from datetime import timezone
 import aiohttp
 import numpy as np
 import pandas as pd
-import pandas_ta as ta
-from deriv_api import DerivAPI
 
 # ====================== SECRETS ======================
-DERIV_APP_ID = 1089
+# Register your own App ID at https://api.deriv.com → Dashboard → Register application
+DERIV_APP_ID = os.environ.get("DERIV_APP_ID", "1089")  # replace with your own numeric App ID
 DERIV_TOKEN = os.environ.get("DERIV_DEMO_TOKEN") or os.environ.get("DERIV_TOKEN")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
@@ -41,6 +41,75 @@ MIN_ADX = 23
 MIN_SCORE = 88
 GEMINI_MODEL = "gemini-2.5-flash"
 
+
+# ====================== DERIV WEBSOCKET CLIENT ======================
+class DerivClient:
+    """Lightweight, timeout-protected Deriv WebSocket client."""
+
+    def __init__(self, session: aiohttp.ClientSession, app_id: str):
+        self.session = session
+        self.app_id = str(app_id)
+        self.url = f"wss://ws.derivws.com/websockets/v3?app_id={self.app_id}"
+        self.ws: Optional[aiohttp.ClientWebSocketResponse] = None
+        self.req_id = 0
+        self._lock = asyncio.Lock()
+
+    async def connect(self):
+        self.ws = await asyncio.wait_for(
+            self.session.ws_connect(
+                self.url,
+                headers={"Origin": "https://app.deriv.com"},
+                heartbeat=20,
+            ),
+            timeout=15,
+        )
+
+    async def send(self, payload: dict, timeout: float = 15.0) -> dict:
+        if not self.ws or self.ws.closed:
+            raise RuntimeError("WebSocket is not connected")
+        async with self._lock:
+            self.req_id += 1
+            rid = self.req_id
+            await asyncio.wait_for(self.ws.send_json({**payload, "req_id": rid}), timeout=timeout)
+            while True:
+                msg = await asyncio.wait_for(self.ws.receive_json(), timeout=timeout)
+                if msg.get("req_id") == rid:
+                    if "error" in msg:
+                        raise RuntimeError(f"Deriv error: {msg['error'].get('message', msg['error'])}")
+                    return msg
+
+    async def authorize(self, token: str) -> dict:
+        return await self.send({"authorize": token})
+
+    async def balance(self, payload: dict) -> dict:
+        return await self.send(payload)
+
+    async def statement(self, payload: dict) -> dict:
+        return await self.send(payload)
+
+    async def portfolio(self, payload: dict) -> dict:
+        return await self.send(payload)
+
+    async def proposal_open_contract(self, payload: dict) -> dict:
+        return await self.send(payload)
+
+    async def sell(self, payload: dict) -> dict:
+        return await self.send(payload)
+
+    async def ticks_history(self, payload: dict) -> dict:
+        return await self.send(payload)
+
+    async def proposal(self, payload: dict) -> dict:
+        return await self.send(payload)
+
+    async def buy(self, payload: dict) -> dict:
+        return await self.send(payload)
+
+    async def clear(self):
+        if self.ws and not self.ws.closed:
+            await self.ws.close()
+
+
 # ====================== MEMORY ======================
 def load_memory() -> dict:
     default = {
@@ -54,10 +123,10 @@ def load_memory() -> dict:
         "learned_rules": [
             "Require multi-timeframe confluence and high Efficiency Ratio",
             "Never trade against the clear 4h trend",
-            "Prefer HOLD when regime quality is questionable"
+            "Prefer HOLD when regime quality is questionable",
         ],
         "recent_logs": [],
-        "agent_debates": []
+        "agent_debates": [],
     }
     if os.path.exists(MEMORY_FILE):
         try:
@@ -70,17 +139,20 @@ def load_memory() -> dict:
             pass
     return default
 
+
 def save_memory(mem: dict):
     mem["recent_logs"] = mem.get("recent_logs", [])[-60:]
     mem["agent_debates"] = mem.get("agent_debates", [])[-25:]
     with open(MEMORY_FILE, "w") as f:
         json.dump(mem, f, indent=2)
 
+
 def log(mem: dict, msg: str):
     ts = datetime.datetime.now(timezone.utc).strftime("%H:%M UTC")
     line = f"[{ts}] {msg}"
-    print(line)
+    print(line, flush=True)
     mem.setdefault("recent_logs", []).append(line)
+
 
 # ====================== TELEGRAM ======================
 async def send_tg(session: aiohttp.ClientSession, text: str):
@@ -88,14 +160,19 @@ async def send_tg(session: aiohttp.ClientSession, text: str):
         return
     url = f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage"
     try:
-        await session.post(url, json={
-            "chat_id": TG_CHAT_ID,
-            "text": text[:4090],
-            "parse_mode": "Markdown",
-            "disable_web_page_preview": True
-        }, timeout=12)
+        await session.post(
+            url,
+            json={
+                "chat_id": TG_CHAT_ID,
+                "text": text[:4090],
+                "parse_mode": "Markdown",
+                "disable_web_page_preview": True,
+            },
+            timeout=12,
+        )
     except Exception:
         pass
+
 
 # ====================== HELPERS ======================
 def is_forex_session_good() -> bool:
@@ -104,6 +181,7 @@ def is_forex_session_good() -> bool:
     if wd == 5 or (wd == 4 and now.hour >= 21) or (wd == 6 and now.hour < 21):
         return False
     return 7 <= now.hour <= 17
+
 
 async def get_high_impact_news(session: aiohttp.ClientSession) -> List[str]:
     alerts = []
@@ -126,16 +204,19 @@ async def get_high_impact_news(session: aiohttp.ClientSession) -> List[str]:
         pass
     return alerts
 
-async def is_btc_dumping(api: DerivAPI) -> bool:
+
+async def is_btc_dumping(api: DerivClient) -> bool:
     try:
-        h4 = await api.ticks_history({
-            "ticks_history": "cryBTCUSD",
-            "count": 3,
-            "end": "latest",
-            "granularity": 14400,
-            "style": "candles",
-            "adjust_start_time": 1
-        })
+        h4 = await api.ticks_history(
+            {
+                "ticks_history": "cryBTCUSD",
+                "count": 3,
+                "end": "latest",
+                "granularity": 14400,
+                "style": "candles",
+                "adjust_start_time": 1,
+            }
+        )
         c = h4.get("candles", [])
         if len(c) >= 2:
             chg = ((float(c[-1]["close"]) - float(c[-2]["open"])) / float(c[-2]["open"])) * 100
@@ -144,16 +225,40 @@ async def is_btc_dumping(api: DerivAPI) -> bool:
         pass
     return False
 
+
 def analyze(candles: list) -> dict:
+    """Pure pandas implementation (no pandas_ta / numba)."""
     df = pd.DataFrame(candles)
     for col in ["open", "high", "low", "close"]:
         df[col] = df[col].astype(float)
 
-    df["ema9"] = ta.ema(df["close"], 9)
-    df["ema21"] = ta.ema(df["close"], 21)
-    df["ema50"] = ta.ema(df["close"], 50)
-    df["rsi"] = ta.rsi(df["close"], 14)
-    adx = ta.adx(df["high"], df["low"], df["close"], 14)
+    df["ema9"] = df["close"].ewm(span=9, adjust=False).mean()
+    df["ema21"] = df["close"].ewm(span=21, adjust=False).mean()
+    df["ema50"] = df["close"].ewm(span=50, adjust=False).mean()
+
+    delta = df["close"].diff()
+    gain = delta.clip(lower=0).ewm(alpha=1 / 14, adjust=False).mean()
+    loss = (-delta.clip(upper=0)).ewm(alpha=1 / 14, adjust=False).mean()
+    rs = gain / loss.replace(0, np.nan)
+    df["rsi"] = 100 - (100 / (1 + rs))
+
+    tr = pd.concat(
+        [
+            df["high"] - df["low"],
+            (df["high"] - df["close"].shift()).abs(),
+            (df["low"] - df["close"].shift()).abs(),
+        ],
+        axis=1,
+    ).max(axis=1)
+    plus_dm = df["high"].diff().clip(lower=0)
+    minus_dm = (-df["low"].diff()).clip(lower=0)
+    plus_dm = plus_dm.where(plus_dm > minus_dm, 0.0)
+    minus_dm = minus_dm.where(minus_dm > plus_dm, 0.0)
+    atr = tr.ewm(alpha=1 / 14, adjust=False).mean()
+    plus_di = 100 * (plus_dm.ewm(alpha=1 / 14, adjust=False).mean() / atr)
+    minus_di = 100 * (minus_dm.ewm(alpha=1 / 14, adjust=False).mean() / atr)
+    dx = 100 * (plus_di - minus_di).abs() / (plus_di + minus_di).replace(0, np.nan)
+    adx_val = dx.ewm(alpha=1 / 14, adjust=False).mean().iloc[-1]
 
     latest = df.iloc[-1]
     net = abs(df["close"].iloc[-1] - df["close"].iloc[-15])
@@ -171,9 +276,10 @@ def analyze(candles: list) -> dict:
         "close": round(float(latest["close"]), 5),
         "rsi": round(float(latest["rsi"]), 1),
         "trend": trend,
-        "adx": round(float(adx["ADX_14"].iloc[-1]), 1),
-        "efficiency": round(efficiency, 3)
+        "adx": round(float(adx_val), 1),
+        "efficiency": round(efficiency, 3),
     }
+
 
 def compute_score(tf15: dict, tf1h: dict, tf4h: dict) -> Tuple[int, str]:
     direction = tf15["trend"]
@@ -197,6 +303,7 @@ def compute_score(tf15: dict, tf1h: dict, tf4h: dict) -> Tuple[int, str]:
         score += 10
     return min(100, score), direction
 
+
 async def gemini_call(session: aiohttp.ClientSession, system: str, user_data: dict, schema: dict) -> Optional[dict]:
     if not GEMINI_API_KEY:
         return None
@@ -206,8 +313,8 @@ async def gemini_call(session: aiohttp.ClientSession, system: str, user_data: di
         "generationConfig": {
             "temperature": 0.1,
             "response_mime_type": "application/json",
-            "response_schema": schema
-        }
+            "response_schema": schema,
+        },
     }
     try:
         async with session.post(url, json=body, timeout=25) as resp:
@@ -219,46 +326,45 @@ async def gemini_call(session: aiohttp.ClientSession, system: str, user_data: di
     except Exception:
         return None
 
-# ====================== CLEAN SHUTDOWN ======================
-async def hard_shutdown(api: Optional[DerivAPI] = None):
-    if api is not None:
-        try:
-            await asyncio.wait_for(api.clear(), timeout=5)
-        except Exception:
-            pass
-
-    current = asyncio.current_task()
-    pending = [t for t in asyncio.all_tasks() if t is not current and not t.done()]
-    for t in pending:
-        t.cancel()
-    if pending:
-        try:
-            await asyncio.wait_for(asyncio.gather(*pending, return_exceptions=True), timeout=3)
-        except Exception:
-            pass
 
 # ====================== MAIN ======================
 async def run_cycle():
     mem = load_memory()
     if not DERIV_TOKEN:
-        print("Missing Deriv token")
+        print("Missing DERIV_DEMO_TOKEN", flush=True)
         return
 
     api = None
     try:
-        api = DerivAPI(app_id=DERIV_APP_ID)
-        await api.authorize(DERIV_TOKEN)
-
         async with aiohttp.ClientSession() as session:
-            # Protection gates
+            api = DerivClient(session, DERIV_APP_ID)
+            await api.connect()
+
+            # Authorize + Demo safety check
+            auth = await api.authorize(DERIV_TOKEN)
+            auth_info = auth.get("authorize", {})
+            if not auth_info.get("is_virtual"):
+                raise RuntimeError(
+                    f"SAFETY STOP: Token belongs to REAL account {auth_info.get('loginid')}. "
+                    "Generate the token while switched to Demo (VRTC)."
+                )
+            log(
+                mem,
+                f"Connected to DEMO account {auth_info.get('loginid')} | "
+                f"Balance: ${float(auth_info.get('balance', 0)):.2f}",
+            )
+
+            # ---------- Protection gates ----------
             if mem.get("consecutive_losses", 0) >= MAX_CONSECUTIVE_LOSSES:
                 log(mem, "Max consecutive losses → resting")
                 await send_tg(session, "🛑 *War Room paused*\nMax consecutive losses reached. Resting.")
                 return
 
             if mem.get("last_loss_utc"):
-                mins = (datetime.datetime.now(timezone.utc) -
-                        datetime.datetime.fromisoformat(mem["last_loss_utc"])).total_seconds() / 60
+                mins = (
+                    datetime.datetime.now(timezone.utc)
+                    - datetime.datetime.fromisoformat(mem["last_loss_utc"])
+                ).total_seconds() / 60
                 if mins < COOLDOWN_MINUTES:
                     log(mem, f"COOLDOWN active ({int(COOLDOWN_MINUTES - mins)}m left)")
                     return
@@ -268,16 +374,22 @@ async def run_cycle():
             daily_cap = max(1.0, balance * MAX_DAILY_LOSS_PCT)
 
             today = datetime.datetime.now(timezone.utc).strftime("%Y-%m-%d")
-            today_start = int(datetime.datetime.now(timezone.utc).replace(hour=0, minute=0, second=0).timestamp())
+            today_start = int(
+                datetime.datetime.now(timezone.utc).replace(hour=0, minute=0, second=0).timestamp()
+            )
             stmt = await api.statement({"statement": 1, "date_from": today_start, "limit": 80})
             daily_pnl = sum(
-                float(t["amount"]) for t in stmt.get("statement", {}).get("transactions", [])
+                float(t["amount"])
+                for t in stmt.get("statement", {}).get("transactions", [])
                 if t["action_type"] in ("buy", "sell")
             )
 
             if daily_pnl <= -daily_cap:
                 log(mem, f"DAILY LOSS LIMIT HIT (${daily_pnl:.2f})")
-                await send_tg(session, f"🛑 *Daily loss limit hit*\nP&L today: ${daily_pnl:.2f}\nBot is standing down.")
+                await send_tg(
+                    session,
+                    f"🛑 *Daily loss limit hit*\nP&L today: ${daily_pnl:.2f}\nBot is standing down.",
+                )
                 return
 
             if mem["daily_trades"].get(today, 0) >= MAX_TRADES_PER_DAY:
@@ -290,7 +402,9 @@ async def run_cycle():
             if opens:
                 c = opens[0]
                 cid = c["contract_id"]
-                poc = await api.proposal_open_contract({"proposal_open_contract": 1, "contract_id": cid})
+                poc = await api.proposal_open_contract(
+                    {"proposal_open_contract": 1, "contract_id": cid}
+                )
                 info = poc.get("proposal_open_contract", {})
                 profit = float(info.get("profit", 0))
                 start = int(info.get("date_start", 0))
@@ -298,7 +412,10 @@ async def run_cycle():
                 if hours_open >= MAX_HOLD_HOURS:
                     await api.sell({"sell": cid, "price": 0})
                     log(mem, f"Time exit after {hours_open:.1f}h | P&L ${profit:+.2f}")
-                    await send_tg(session, f"⏰ Time exit\nHeld {hours_open:.1f}h\nP&L: `${profit:+.2f}`")
+                    await send_tg(
+                        session,
+                        f"⏰ Time exit\nHeld {hours_open:.1f}h\nP&L: `${profit:+.2f}`",
+                    )
                     return
 
             news = await get_high_impact_news(session)
@@ -315,18 +432,36 @@ async def run_cycle():
                     continue
 
                 h15, h1, h4 = await asyncio.gather(
-                    api.ticks_history({
-                        "ticks_history": symbol, "count": 55, "end": "latest",
-                        "granularity": 900, "style": "candles", "adjust_start_time": 1
-                    }),
-                    api.ticks_history({
-                        "ticks_history": symbol, "count": 50, "end": "latest",
-                        "granularity": 3600, "style": "candles", "adjust_start_time": 1
-                    }),
-                    api.ticks_history({
-                        "ticks_history": symbol, "count": 40, "end": "latest",
-                        "granularity": 14400, "style": "candles", "adjust_start_time": 1
-                    })
+                    api.ticks_history(
+                        {
+                            "ticks_history": symbol,
+                            "count": 55,
+                            "end": "latest",
+                            "granularity": 900,
+                            "style": "candles",
+                            "adjust_start_time": 1,
+                        }
+                    ),
+                    api.ticks_history(
+                        {
+                            "ticks_history": symbol,
+                            "count": 50,
+                            "end": "latest",
+                            "granularity": 3600,
+                            "style": "candles",
+                            "adjust_start_time": 1,
+                        }
+                    ),
+                    api.ticks_history(
+                        {
+                            "ticks_history": symbol,
+                            "count": 40,
+                            "end": "latest",
+                            "granularity": 14400,
+                            "style": "candles",
+                            "adjust_start_time": 1,
+                        }
+                    ),
                 )
 
                 tf15 = analyze(h15["candles"])
@@ -347,15 +482,15 @@ async def run_cycle():
                     "properties": {
                         "direction": {"type": "string", "enum": ["MULTUP", "MULTDOWN", "HOLD"]},
                         "thesis": {"type": "string"},
-                        "invalidation": {"type": "string"}
+                        "invalidation": {"type": "string"},
                     },
-                    "required": ["direction", "thesis", "invalidation"]
+                    "required": ["direction", "thesis", "invalidation"],
                 }
                 call1 = await gemini_call(
                     session,
                     "You are a disciplined quant analyst. Only recommend MULTUP or MULTDOWN when multi-timeframe confluence is strong and regime quality is high. Clearly state where the idea is invalidated. Prefer HOLD.",
                     {"symbol": symbol, "score": score, "tf15": tf15, "tf1h": tf1h, "tf4h": tf4h},
-                    schema1
+                    schema1,
                 )
                 if not call1 or call1.get("direction") not in ("MULTUP", "MULTDOWN"):
                     continue
@@ -365,15 +500,15 @@ async def run_cycle():
                     "properties": {
                         "approve": {"type": "boolean"},
                         "confidence": {"type": "integer"},
-                        "reason": {"type": "string"}
+                        "reason": {"type": "string"},
                     },
-                    "required": ["approve", "confidence", "reason"]
+                    "required": ["approve", "confidence", "reason"],
                 }
                 call2 = await gemini_call(
                     session,
                     "You are Chief Risk Officer protecting a small account. Your default answer is REJECT. Approve only if the setup is exceptionally clean, risk is tightly controlled, and all rules are respected. Be extremely conservative.",
                     {"symbol": symbol, "score": score, "analyst": call1, "rules": mem["learned_rules"]},
-                    schema2
+                    schema2,
                 )
                 if not call2 or not call2.get("approve") or call2.get("confidence", 0) < 82:
                     log(mem, f"{symbol} vetoed by Risk Officer")
@@ -395,16 +530,18 @@ async def run_cycle():
                     log(mem, f"{symbol} rejected on low EV")
                     continue
 
-                prop = await api.proposal({
-                    "proposal": 1,
-                    "amount": stake,
-                    "basis": "stake",
-                    "contract_type": call1["direction"],
-                    "currency": "USD",
-                    "symbol": symbol,
-                    "multiplier": mult,
-                    "limit_order": {"stop_loss": sl, "take_profit": tp}
-                })
+                prop = await api.proposal(
+                    {
+                        "proposal": 1,
+                        "amount": stake,
+                        "basis": "stake",
+                        "contract_type": call1["direction"],
+                        "currency": "USD",
+                        "symbol": symbol,
+                        "multiplier": mult,
+                        "limit_order": {"stop_loss": sl, "take_profit": tp},
+                    }
+                )
                 p = prop.get("proposal", {})
                 if not p.get("id"):
                     continue
@@ -414,31 +551,37 @@ async def run_cycle():
                 mem["open_meta"][cid] = {"symbol": symbol}
                 mem["daily_trades"][today] = mem["daily_trades"].get(today, 0) + 1
 
-                mem.setdefault("agent_debates", []).append({
-                    "time": datetime.datetime.now(timezone.utc).isoformat(),
-                    "symbol": symbol,
-                    "score": score,
-                    "direction": call1["direction"],
-                    "quant": call1,
-                    "risk": call2
-                })
+                mem.setdefault("agent_debates", []).append(
+                    {
+                        "time": datetime.datetime.now(timezone.utc).isoformat(),
+                        "symbol": symbol,
+                        "score": score,
+                        "direction": call1["direction"],
+                        "quant": call1,
+                        "risk": call2,
+                    }
+                )
 
                 log(mem, f"EXECUTED {call1['direction']} {symbol} | ${stake} @ {mult}x | Score {score}")
 
-                await send_tg(session, f"""⚔️ WAR ROOM — TRADE OPENED
-`{symbol}` → {call1['direction']}
+                await send_tg(
+                    session,
+                    f"""⚔️ *WAR ROOM — TRADE OPENED*
+
+`{symbol}` → *{call1['direction']}*
 Score: `{score}/100` | Confidence: `{call2['confidence']}%`
 Stake: `${stake}` | Multiplier: `{mult}x`
 SL: `${sl}` | TP: `${tp}`
 
-📊 Quant Analyst
+📊 *Quant Analyst*
 {call1.get('thesis', '')[:300]}
 
-⚖️ Risk Officer
+⚖️ *Risk Officer*
 {call2.get('reason', '')[:250]}
 
 Invalidation: {call1.get('invalidation', 'N/A')}
-Balance: `${balance:.2f}`""")
+Balance: `${balance:.2f}`""",
+                )
                 break
 
     except Exception as e:
@@ -446,9 +589,14 @@ Balance: `${balance:.2f}`""")
         traceback.print_exc()
     finally:
         save_memory(mem)
-        await hard_shutdown(api)
-        print("Bot finished – forcing exit")
+        if api:
+            try:
+                await api.clear()
+            except Exception:
+                pass
+        print("Bot finished – forcing exit", flush=True)
         os._exit(0)
+
 
 if __name__ == "__main__":
     try:
