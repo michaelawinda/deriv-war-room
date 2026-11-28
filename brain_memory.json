@@ -33,7 +33,10 @@
     "[19:55 UTC] DAILY LOSS LIMIT HIT ($-9527.89)",
     "[20:11 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
     "[20:11 UTC] Today's realized P&L from contracts: $-9527.89 (limit $-250.00)",
-    "[20:11 UTC] DAILY LOSS LIMIT HIT ($-9527.89)"
+    "[20:11 UTC] DAILY LOSS LIMIT HIT ($-9527.89)",
+    "[20:17 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
+    "[20:17 UTC] Today's realized P&L from contracts: $-9527.89 (limit $-250.00)",
+    "[20:17 UTC] DAILY LOSS LIMIT HIT ($-9527.89)"
   ],
   "agent_debates": []
 }
