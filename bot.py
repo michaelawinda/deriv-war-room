@@ -20,7 +20,7 @@ import pandas_ta as ta
 class DerivClient:
     def __init__(self, session: aiohttp.ClientSession, app_id: int):
         self.session = session
-        self.url = "wss://://derivws.com" + str(app_id)
+        self.url = "".join(["wss://", "ws.derivws", ".com/websockets/v3?app_id=", str(app_id)])
         self.ws = None
         self.req_id = 0
         self._lock = asyncio.Lock()
