@@ -26,7 +26,22 @@ class DerivClient:
         self._lock = asyncio.Lock()
 
     async def connect(self):
-        self.ws = await asyncio.wait_for(self.session.ws_connect(self.url, heartbeat=20), timeout=15)
+        headers = {
+            "Origin": "https://deriv.com",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+        }
+        hosts = ["ws.derivws", "blue.derivws", "green.derivws"]
+        last_err = None
+        for h in hosts:
+            try:
+                u = "".join(["wss://", h, ".com/websockets/v3?app_id=", str(DERIV_APP_ID)])
+                self.ws = await asyncio.wait_for(
+                    self.session.ws_connect(u, headers=headers, heartbeat=20), timeout=15
+                )
+                return
+            except Exception as e:
+                last_err = e
+        raise last_err
 
     async def send(self, payload: dict, timeout: float = 15.0) -> dict:
         async with self._lock:
