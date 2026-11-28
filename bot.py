@@ -2,7 +2,7 @@
 """
 Deriv War Room Bot - Professional Multipliers
 Forex + Crypto | Rich Telegram | Agent Debates
-Uses pure aiohttp WebSocket (no deriv-api library)
+Uses the new api.derivws.com PAT + OTP WebSocket flow (2026)
 """
 
 import asyncio
@@ -19,7 +19,7 @@ import numpy as np
 import pandas as pd
 
 # ====================== SECRETS ======================
-DERIV_APP_ID = os.environ.get("DERIV_APP_ID") or "355AxuPGeksyIrMZf56N6"
+DERIV_APP_ID = os.environ.get("DERIV_APP_ID", "")
 DERIV_TOKEN = os.environ.get("DERIV_DEMO_TOKEN") or os.environ.get("DERIV_TOKEN")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
@@ -41,25 +41,66 @@ MIN_SCORE = 88
 GEMINI_MODEL = "gemini-2.5-flash"
 
 
-# ====================== DERIV WEBSOCKET CLIENT ======================
+# ====================== NEW DERIV CLIENT (api.derivws.com + OTP) ======================
 class DerivClient:
-    """Lightweight, timeout-protected Deriv WebSocket client."""
+    """Modern Deriv API client using PAT + OTP WebSocket (2026)."""
 
     def __init__(self, session: aiohttp.ClientSession, app_id: str):
         self.session = session
         self.app_id = str(app_id)
-        self.url = f"wss://ws.derivws.com/websockets/v3?app_id={self.app_id}"
-        self.ws: Optional[aiohttp.ClientWebSocketResponse] = None
+        self.base = "https://api.derivws.com/trading/v1/options"
+        self.ws = None
         self.req_id = 0
         self._lock = asyncio.Lock()
+        self.demo_account = None
 
     async def connect(self):
-        self.ws = await asyncio.wait_for(
-            self.session.ws_connect(
-                self.url,
-                headers={"Origin": "https://app.deriv.com"},
-                heartbeat=20,
+        if not self.app_id:
+            raise RuntimeError("DERIV_APP_ID is missing")
+
+        headers = {
+            "Authorization": f"Bearer {DERIV_TOKEN}",
+            "Deriv-App-ID": self.app_id,
+            "Content-Type": "application/json",
+        }
+
+        # 1. List accounts and select Demo
+        async with self.session.get(f"{self.base}/accounts", headers=headers, timeout=15) as r:
+            text = await r.text()
+            if r.status != 200:
+                raise RuntimeError(f"Accounts lookup failed ({r.status}): {text}")
+            data = await r.json()
+            accounts = data.get("data", [])
+
+        demo = next(
+            (
+                a for a in accounts
+                if a.get("account_type") == "demo"
+                or str(a.get("account_id", "")).upper().startswith(("VRT", "DOT", "VRTC"))
             ),
+            None,
+        )
+        if not demo:
+            raise RuntimeError(f"SAFETY STOP: No demo account found. Accounts returned: {accounts}")
+
+        self.demo_account = demo
+        acc_id = demo["account_id"]
+
+        # 2. Request one-time WebSocket URL
+        async with self.session.post(
+            f"{self.base}/accounts/{acc_id}/otp", headers=headers, timeout=15
+        ) as r:
+            text = await r.text()
+            if r.status not in (200, 201):
+                raise RuntimeError(f"OTP request failed ({r.status}): {text}")
+            otp_data = await r.json()
+            ws_url = otp_data.get("data", {}).get("url")
+            if not ws_url:
+                raise RuntimeError(f"No WebSocket URL in OTP response: {otp_data}")
+
+        # 3. Connect to the OTP WebSocket
+        self.ws = await asyncio.wait_for(
+            self.session.ws_connect(ws_url, heartbeat=20),
             timeout=15,
         )
 
@@ -73,36 +114,43 @@ class DerivClient:
             while True:
                 msg = await asyncio.wait_for(self.ws.receive_json(), timeout=timeout)
                 if msg.get("req_id") == rid:
-                    if "error" in msg:
+                    if msg.get("error"):
                         raise RuntimeError(f"Deriv error: {msg['error'].get('message', msg['error'])}")
                     return msg
 
-    async def authorize(self, token: str) -> dict:
-        return await self.send({"authorize": token})
+    async def authorize(self, token: str):
+        # Already authenticated via OTP – return demo account info
+        return {
+            "authorize": {
+                "is_virtual": 1,
+                "loginid": self.demo_account.get("account_id", "DEMO"),
+                "balance": float(self.demo_account.get("balance", 0)),
+            }
+        }
 
-    async def balance(self, payload: dict) -> dict:
-        return await self.send(payload)
+    async def balance(self, p: dict):
+        return await self.send(p)
 
-    async def statement(self, payload: dict) -> dict:
-        return await self.send(payload)
+    async def statement(self, p: dict):
+        return await self.send(p)
 
-    async def portfolio(self, payload: dict) -> dict:
-        return await self.send(payload)
+    async def portfolio(self, p: dict):
+        return await self.send(p)
 
-    async def proposal_open_contract(self, payload: dict) -> dict:
-        return await self.send(payload)
+    async def proposal_open_contract(self, p: dict):
+        return await self.send(p)
 
-    async def sell(self, payload: dict) -> dict:
-        return await self.send(payload)
+    async def sell(self, p: dict):
+        return await self.send(p)
 
-    async def ticks_history(self, payload: dict) -> dict:
-        return await self.send(payload)
+    async def ticks_history(self, p: dict):
+        return await self.send(p)
 
-    async def proposal(self, payload: dict) -> dict:
-        return await self.send(payload)
+    async def proposal(self, p: dict):
+        return await self.send(p)
 
-    async def buy(self, payload: dict) -> dict:
-        return await self.send(payload)
+    async def buy(self, p: dict):
+        return await self.send(p)
 
     async def clear(self):
         if self.ws and not self.ws.closed:
@@ -226,7 +274,7 @@ async def is_btc_dumping(api: DerivClient) -> bool:
 
 
 def analyze(candles: list) -> dict:
-    """Pure pandas implementation (no pandas_ta / numba)."""
+    """Pure pandas implementation (no pandas_ta)."""
     df = pd.DataFrame(candles)
     for col in ["open", "high", "low", "close"]:
         df[col] = df[col].astype(float)
@@ -332,6 +380,9 @@ async def run_cycle():
     if not DERIV_TOKEN:
         print("Missing DERIV_DEMO_TOKEN", flush=True)
         return
+    if not DERIV_APP_ID:
+        print("Missing DERIV_APP_ID", flush=True)
+        return
 
     api = None
     try:
@@ -339,13 +390,13 @@ async def run_cycle():
             api = DerivClient(session, DERIV_APP_ID)
             await api.connect()
 
-            # Authorize + Demo safety check
+            # Authorize + Demo safety
             auth = await api.authorize(DERIV_TOKEN)
             auth_info = auth.get("authorize", {})
             if not auth_info.get("is_virtual"):
                 raise RuntimeError(
                     f"SAFETY STOP: Token belongs to REAL account {auth_info.get('loginid')}. "
-                    "Generate the token while switched to Demo (VRTC)."
+                    "Generate the token while switched to Demo."
                 )
             log(
                 mem,
@@ -463,9 +514,9 @@ async def run_cycle():
                     ),
                 )
 
-                tf15 = analyze(h15["candles"])
-                tf1h = analyze(h1["candles"])
-                tf4h = analyze(h4["candles"])
+                tf15 = analyze(h15.get("candles", []))
+                tf1h = analyze(h1.get("candles", []))
+                tf4h = analyze(h4.get("candles", []))
 
                 if is_crypto and btc_dump and tf15["trend"] == "BULLISH":
                     continue
