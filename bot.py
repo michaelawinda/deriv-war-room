@@ -24,8 +24,9 @@ class DerivClient:
         self.ws = None
         self.req_id = 0
         self._lock = asyncio.Lock()
-
+        
     async def connect(self):
+        import re
         u = "".join(["wss://", "ws.derivws", ".com/websockets/v3?app_id=", str(DERIV_APP_ID)])
         headers = {
             "Origin": "https://deriv.com",
@@ -33,28 +34,30 @@ class DerivClient:
         }
         sources = [
             "https://proxyscrape.com",
-            "https://proxy-list.download"
+            "https://githubusercontent.com",
+            "https://githubusercontent.com"
         ]
         proxies = []
         for src in sources:
             try:
                 async with self.session.get(src, timeout=8) as r:
                     if r.status == 200:
-                        proxies.extend([p.strip() for p in (await r.text()).splitlines() if ":" in p])
+                        txt = await r.text()
+                        proxies.extend(re.findall(r"\b\d{1,3}(?:\.\d{1,3}){3}:\d{2,5}\b", txt))
             except Exception:
                 pass
 
         last_err = None
-        for p in list(dict.fromkeys(proxies))[:20]:
+        for p in list(dict.fromkeys(proxies))[:35]:
             try:
                 self.ws = await asyncio.wait_for(
                     self.session.ws_connect(u, proxy=f"http://{p}", headers=headers, heartbeat=20),
-                    timeout=6
+                    timeout=5
                 )
                 return
             except Exception as e:
                 last_err = e
-        raise RuntimeError(f"All EU proxies failed ({len(proxies)} fetched): {last_err}")
+        raise RuntimeError(f"All proxies failed ({len(proxies)} valid IPs tested): {last_err}")
 
     async def send(self, payload: dict, timeout: float = 15.0) -> dict:
         async with self._lock:
