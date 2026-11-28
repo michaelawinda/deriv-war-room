@@ -180,11 +180,30 @@ def analyze(candles: list) -> dict:
     for col in ["open", "high", "low", "close"]:
         df[col] = df[col].astype(float)
 
-    df["ema9"] = ta.ema(df["close"], 9)
-    df["ema21"] = ta.ema(df["close"], 21)
-    df["ema50"] = ta.ema(df["close"], 50)
-    df["rsi"] = ta.rsi(df["close"], 14)
-    adx = ta.adx(df["high"], df["low"], df["close"], 14)
+    df["ema9"] = df["close"].ewm(span=9, adjust=False).mean()
+    df["ema21"] = df["close"].ewm(span=21, adjust=False).mean()
+    df["ema50"] = df["close"].ewm(span=50, adjust=False).mean()
+
+    delta = df["close"].diff()
+    gain = delta.clip(lower=0).ewm(alpha=1/14, adjust=False).mean()
+    loss = (-delta.clip(upper=0)).ewm(alpha=1/14, adjust=False).mean()
+    rs = gain / loss.replace(0, np.nan)
+    df["rsi"] = 100 - (100 / (1 + rs))
+
+    tr = pd.concat([
+        df["high"] - df["low"],
+        (df["high"] - df["close"].shift()).abs(),
+        (df["low"] - df["close"].shift()).abs()
+    ], axis=1).max(axis=1)
+    plus_dm = df["high"].diff().clip(lower=0)
+    minus_dm = (-df["low"].diff()).clip(lower=0)
+    plus_dm = plus_dm.where(plus_dm > minus_dm, 0.0)
+    minus_dm = minus_dm.where(minus_dm > plus_dm, 0.0)
+    atr = tr.ewm(alpha=1/14, adjust=False).mean()
+    plus_di = 100 * (plus_dm.ewm(alpha=1/14, adjust=False).mean() / atr)
+    minus_di = 100 * (minus_dm.ewm(alpha=1/14, adjust=False).mean() / atr)
+    dx = 100 * (plus_di - minus_di).abs() / (plus_di + minus_di).replace(0, np.nan)
+    adx_val = dx.ewm(alpha=1/14, adjust=False).mean().iloc[-1]
 
     latest = df.iloc[-1]
     net = abs(df["close"].iloc[-1] - df["close"].iloc[-15])
@@ -198,7 +217,7 @@ def analyze(candles: list) -> dict:
         "close": round(float(latest["close"]), 5),
         "rsi": round(float(latest["rsi"]), 1),
         "trend": trend,
-        "adx": round(float(adx["ADX_14"].iloc[-1]), 1),
+        "adx": round(float(adx_val), 1),
         "efficiency": round(efficiency, 3)
     }
 
