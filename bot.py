@@ -247,16 +247,16 @@ async def run_cycle():
         print("Missing Deriv token")
         return
 
-    api = DerivAPI(app_id=DERIV_APP_ID)
-    auth = await api.authorize(DERIV_TOKEN)
-    auth_info = auth.get("authorize", {})
-    if not auth_info.get("is_virtual"):
-        raise RuntimeError(f"SAFETY STOP: Token belongs to REAL account {auth_info.get('loginid')}. Use a Demo token!")
-    log(mem, f"Connected to DEMO account {auth_info.get('loginid')} | Balance: ${float(auth_info.get('balance', 0)):.2f}")
-
-
     async with aiohttp.ClientSession() as session:
+        api = DerivClient(session, DERIV_APP_ID)
         try:
+            await api.connect()
+            auth = await api.authorize(DERIV_TOKEN)
+            auth_info = auth.get("authorize", {})
+            if not auth_info.get("is_virtual"):
+                raise RuntimeError(f"SAFETY STOP: Token belongs to REAL account {auth_info.get('loginid')}. Use a Demo token!")
+            log(mem, f"Connected to DEMO account {auth_info.get('loginid')} | Balance: ${float(auth_info.get('balance', 0)):.2f}")
+
             # Protection gates
             if mem.get("consecutive_losses", 0) >= MAX_CONSECUTIVE_LOSSES:
                 log(mem, "Max consecutive losses → resting")
