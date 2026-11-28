@@ -160,7 +160,7 @@ async def get_high_impact_news(session: aiohttp.ClientSession) -> List[str]:
         pass
     return alerts
 
-async def is_btc_dumping(api: DerivAPI) -> bool:
+async def is_btc_dumping(api: DerivClient) -> bool:
     try:
         h4 = await api.ticks_history({
             "ticks_history": "cryBTCUSD", "count": 3, "end": "latest",
