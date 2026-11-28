@@ -16,7 +16,42 @@ import aiohttp
 import numpy as np
 import pandas as pd
 import pandas_ta as ta
-from deriv_api import DerivAPI
+
+class DerivClient:
+    def __init__(self, session: aiohttp.ClientSession, app_id: int):
+        self.session = session
+        self.url = f"wss://://derivws.com{app_id}"
+        self.ws = None
+        self.req_id = 0
+        self._lock = asyncio.Lock()
+
+    async def connect(self):
+        self.ws = await asyncio.wait_for(self.session.ws_connect(self.url, heartbeat=20), timeout=15)
+
+    async def send(self, payload: dict, timeout: float = 15.0) -> dict:
+        async with self._lock:
+            self.req_id += 1
+            rid = self.req_id
+            await asyncio.wait_for(self.ws.send_json({**payload, "req_id": rid}), timeout=timeout)
+            while True:
+                msg = await asyncio.wait_for(self.ws.receive_json(), timeout=timeout)
+                if msg.get("req_id") == rid:
+                    if msg.get("error"):
+                        raise RuntimeError(f"Deriv error: {msg['error'].get('message')}")
+                    return msg
+
+    async def authorize(self, token: str): return await self.send({"authorize": token})
+    async def balance(self, p: dict): return await self.send(p)
+    async def statement(self, p: dict): return await self.send(p)
+    async def portfolio(self, p: dict): return await self.send(p)
+    async def proposal_open_contract(self, p: dict): return await self.send(p)
+    async def sell(self, p: dict): return await self.send(p)
+    async def ticks_history(self, p: dict): return await self.send(p)
+    async def proposal(self, p: dict): return await self.send(p)
+    async def buy(self, p: dict): return await self.send(p)
+    async def clear(self):
+        if self.ws and not self.ws.closed:
+            await self.ws.close()
 
 # ====================== SECRETS ======================
 DERIV_APP_ID = 1089
