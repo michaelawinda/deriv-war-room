@@ -86,7 +86,6 @@ def log(mem: dict, msg: str):
 async def send_tg(session: aiohttp.ClientSession, text: str):
     if not TG_TOKEN or not TG_CHAT_ID:
         return
-    # FIXED URL
     url = f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage"
     try:
         await session.post(url, json={
@@ -130,8 +129,12 @@ async def get_high_impact_news(session: aiohttp.ClientSession) -> List[str]:
 async def is_btc_dumping(api: DerivAPI) -> bool:
     try:
         h4 = await api.ticks_history({
-            "ticks_history": "cryBTCUSD", "count": 3, "end": "latest",
-            "granularity": 14400, "style": "candles", "adjust_start_time": 1
+            "ticks_history": "cryBTCUSD",
+            "count": 3,
+            "end": "latest",
+            "granularity": 14400,
+            "style": "candles",
+            "adjust_start_time": 1
         })
         c = h4.get("candles", [])
         if len(c) >= 2:
@@ -157,8 +160,12 @@ def analyze(candles: list) -> dict:
     vol = df["close"].diff().abs().tail(14).sum()
     efficiency = float(net / vol) if vol > 0 else 0.0
 
-    trend = "BULLISH" if latest["ema9"] > latest["ema21"] > latest["ema50"] else \
-            "BEARISH" if latest["ema9"] < latest["ema21"] < latest["ema50"] else "MIXED"
+    if latest["ema9"] > latest["ema21"] > latest["ema50"]:
+        trend = "BULLISH"
+    elif latest["ema9"] < latest["ema21"] < latest["ema50"]:
+        trend = "BEARISH"
+    else:
+        trend = "MIXED"
 
     return {
         "close": round(float(latest["close"]), 5),
@@ -178,17 +185,21 @@ def compute_score(tf15: dict, tf1h: dict, tf4h: dict) -> Tuple[int, str]:
         return 0, "WEAK_REGIME"
 
     score = 45
-    if tf15["adx"] >= 28: score += 25
-    elif tf15["adx"] >= 23: score += 18
-    if tf15["efficiency"] >= 0.55: score += 20
-    elif tf15["efficiency"] >= 0.45: score += 12
-    if 40 <= tf15["rsi"] <= 62: score += 10
+    if tf15["adx"] >= 28:
+        score += 25
+    elif tf15["adx"] >= 23:
+        score += 18
+    if tf15["efficiency"] >= 0.55:
+        score += 20
+    elif tf15["efficiency"] >= 0.45:
+        score += 12
+    if 40 <= tf15["rsi"] <= 62:
+        score += 10
     return min(100, score), direction
 
 async def gemini_call(session: aiohttp.ClientSession, system: str, user_data: dict, schema: dict) -> Optional[dict]:
     if not GEMINI_API_KEY:
         return None
-    # FIXED URL
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={GEMINI_API_KEY}"
     body = {
         "contents": [{"role": "user", "parts": [{"text": f"{system}\n\n{json.dumps(user_data, indent=2)}"}]}],
@@ -210,24 +221,19 @@ async def gemini_call(session: aiohttp.ClientSession, system: str, user_data: di
 
 # ====================== CLEAN SHUTDOWN ======================
 async def hard_shutdown(api: Optional[DerivAPI] = None):
-    """Aggressively kill everything so the process can exit."""
     if api is not None:
         try:
             await asyncio.wait_for(api.clear(), timeout=5)
         except Exception:
             pass
 
-    # Cancel all remaining tasks
     current = asyncio.current_task()
     pending = [t for t in asyncio.all_tasks() if t is not current and not t.done()]
     for t in pending:
         t.cancel()
     if pending:
         try:
-            await asyncio.wait_for(
-                asyncio.gather(*pending, return_exceptions=True),
-                timeout=3
-            )
+            await asyncio.wait_for(asyncio.gather(*pending, return_exceptions=True), timeout=3)
         except Exception:
             pass
 
@@ -244,7 +250,196 @@ async def run_cycle():
         await api.authorize(DERIV_TOKEN)
 
         async with aiohttp.ClientSession() as session:
-            # ... keep all your existing logic exactly as it is ...
+            # Protection gates
+            if mem.get("consecutive_losses", 0) >= MAX_CONSECUTIVE_LOSSES:
+                log(mem, "Max consecutive losses → resting")
+                await send_tg(session, "🛑 *War Room paused*\nMax consecutive losses reached. Resting.")
+                return
+
+            if mem.get("last_loss_utc"):
+                mins = (datetime.datetime.now(timezone.utc) -
+                        datetime.datetime.fromisoformat(mem["last_loss_utc"])).total_seconds() / 60
+                if mins < COOLDOWN_MINUTES:
+                    log(mem, f"COOLDOWN active ({int(COOLDOWN_MINUTES - mins)}m left)")
+                    return
+
+            bal_res = await api.balance({"balance": 1})
+            balance = float(bal_res["balance"]["balance"])
+            daily_cap = max(1.0, balance * MAX_DAILY_LOSS_PCT)
+
+            today = datetime.datetime.now(timezone.utc).strftime("%Y-%m-%d")
+            today_start = int(datetime.datetime.now(timezone.utc).replace(hour=0, minute=0, second=0).timestamp())
+            stmt = await api.statement({"statement": 1, "date_from": today_start, "limit": 80})
+            daily_pnl = sum(
+                float(t["amount"]) for t in stmt.get("statement", {}).get("transactions", [])
+                if t["action_type"] in ("buy", "sell")
+            )
+
+            if daily_pnl <= -daily_cap:
+                log(mem, f"DAILY LOSS LIMIT HIT (${daily_pnl:.2f})")
+                await send_tg(session, f"🛑 *Daily loss limit hit*\nP&L today: ${daily_pnl:.2f}\nBot is standing down.")
+                return
+
+            if mem["daily_trades"].get(today, 0) >= MAX_TRADES_PER_DAY:
+                log(mem, "Max trades for today reached")
+                return
+
+            # Manage open positions
+            port = await api.portfolio({"portfolio": 1})
+            opens = port.get("portfolio", {}).get("contracts", [])
+            if opens:
+                c = opens[0]
+                cid = c["contract_id"]
+                poc = await api.proposal_open_contract({"proposal_open_contract": 1, "contract_id": cid})
+                info = poc.get("proposal_open_contract", {})
+                profit = float(info.get("profit", 0))
+                start = int(info.get("date_start", 0))
+                hours_open = (datetime.datetime.now(timezone.utc).timestamp() - start) / 3600
+                if hours_open >= MAX_HOLD_HOURS:
+                    await api.sell({"sell": cid, "price": 0})
+                    log(mem, f"Time exit after {hours_open:.1f}h | P&L ${profit:+.2f}")
+                    await send_tg(session, f"⏰ Time exit\nHeld {hours_open:.1f}h\nP&L: `${profit:+.2f}`")
+                    return
+
+            news = await get_high_impact_news(session)
+            if news:
+                log(mem, f"News blackout: {news[:2]}")
+                await send_tg(session, f"📰 News blackout active\n{', '.join(news[:2])}")
+                return
+
+            btc_dump = await is_btc_dumping(api)
+
+            for symbol in SYMBOLS:
+                is_crypto = symbol.startswith("cry")
+                if not is_crypto and not is_forex_session_good():
+                    continue
+
+                h15, h1, h4 = await asyncio.gather(
+                    api.ticks_history({
+                        "ticks_history": symbol, "count": 55, "end": "latest",
+                        "granularity": 900, "style": "candles", "adjust_start_time": 1
+                    }),
+                    api.ticks_history({
+                        "ticks_history": symbol, "count": 50, "end": "latest",
+                        "granularity": 3600, "style": "candles", "adjust_start_time": 1
+                    }),
+                    api.ticks_history({
+                        "ticks_history": symbol, "count": 40, "end": "latest",
+                        "granularity": 14400, "style": "candles", "adjust_start_time": 1
+                    })
+                )
+
+                tf15 = analyze(h15["candles"])
+                tf1h = analyze(h1["candles"])
+                tf4h = analyze(h4["candles"])
+
+                if is_crypto and btc_dump and tf15["trend"] == "BULLISH":
+                    continue
+
+                score, direction = compute_score(tf15, tf1h, tf4h)
+                if score < mem.get("min_score", MIN_SCORE):
+                    continue
+
+                log(mem, f"{symbol} quant pass → Score {score} | {direction}")
+
+                schema1 = {
+                    "type": "object",
+                    "properties": {
+                        "direction": {"type": "string", "enum": ["MULTUP", "MULTDOWN", "HOLD"]},
+                        "thesis": {"type": "string"},
+                        "invalidation": {"type": "string"}
+                    },
+                    "required": ["direction", "thesis", "invalidation"]
+                }
+                call1 = await gemini_call(
+                    session,
+                    "You are a disciplined quant analyst. Only recommend MULTUP or MULTDOWN when multi-timeframe confluence is strong and regime quality is high. Clearly state where the idea is invalidated. Prefer HOLD.",
+                    {"symbol": symbol, "score": score, "tf15": tf15, "tf1h": tf1h, "tf4h": tf4h},
+                    schema1
+                )
+                if not call1 or call1.get("direction") not in ("MULTUP", "MULTDOWN"):
+                    continue
+
+                schema2 = {
+                    "type": "object",
+                    "properties": {
+                        "approve": {"type": "boolean"},
+                        "confidence": {"type": "integer"},
+                        "reason": {"type": "string"}
+                    },
+                    "required": ["approve", "confidence", "reason"]
+                }
+                call2 = await gemini_call(
+                    session,
+                    "You are Chief Risk Officer protecting a small account. Your default answer is REJECT. Approve only if the setup is exceptionally clean, risk is tightly controlled, and all rules are respected. Be extremely conservative.",
+                    {"symbol": symbol, "score": score, "analyst": call1, "rules": mem["learned_rules"]},
+                    schema2
+                )
+                if not call2 or not call2.get("approve") or call2.get("confidence", 0) < 82:
+                    log(mem, f"{symbol} vetoed by Risk Officer")
+                    continue
+
+                risk_pct = RISK_PER_TRADE_PCT
+                if mem["consecutive_losses"] >= 1:
+                    risk_pct *= 0.6
+                stake = max(1.0, min(8.0, round(balance * risk_pct, 2)))
+                sl = round(stake * 0.32, 2)
+                tp = round(stake * 0.58, 2)
+                mult = 35 if is_crypto else 80
+                if tf15["efficiency"] < 0.52 or tf15["adx"] < 26:
+                    mult = mult // 2
+
+                p_win = call2["confidence"] / 100.0
+                expected = (p_win * tp) - ((1 - p_win) * sl)
+                if expected < 0.15:
+                    log(mem, f"{symbol} rejected on low EV")
+                    continue
+
+                prop = await api.proposal({
+                    "proposal": 1,
+                    "amount": stake,
+                    "basis": "stake",
+                    "contract_type": call1["direction"],
+                    "currency": "USD",
+                    "symbol": symbol,
+                    "multiplier": mult,
+                    "limit_order": {"stop_loss": sl, "take_profit": tp}
+                })
+                p = prop.get("proposal", {})
+                if not p.get("id"):
+                    continue
+
+                buy = await api.buy({"buy": p["id"], "price": stake})
+                cid = str(buy["buy"]["contract_id"])
+                mem["open_meta"][cid] = {"symbol": symbol}
+                mem["daily_trades"][today] = mem["daily_trades"].get(today, 0) + 1
+
+                mem.setdefault("agent_debates", []).append({
+                    "time": datetime.datetime.now(timezone.utc).isoformat(),
+                    "symbol": symbol,
+                    "score": score,
+                    "direction": call1["direction"],
+                    "quant": call1,
+                    "risk": call2
+                })
+
+                log(mem, f"EXECUTED {call1['direction']} {symbol} | ${stake} @ {mult}x | Score {score}")
+
+                await send_tg(session, f"""⚔️ WAR ROOM — TRADE OPENED
+`{symbol}` → {call1['direction']}
+Score: `{score}/100` | Confidence: `{call2['confidence']}%`
+Stake: `${stake}` | Multiplier: `{mult}x`
+SL: `${sl}` | TP: `${tp}`
+
+📊 Quant Analyst
+{call1.get('thesis', '')[:300]}
+
+⚖️ Risk Officer
+{call2.get('reason', '')[:250]}
+
+Invalidation: {call1.get('invalidation', 'N/A')}
+Balance: `${balance:.2f}`""")
+                break
 
     except Exception as e:
         log(mem, f"ERROR: {str(e)[:180]}")
@@ -253,7 +448,6 @@ async def run_cycle():
         save_memory(mem)
         await hard_shutdown(api)
         print("Bot finished – forcing exit")
-        # Nuclear option – guarantees the process dies
         os._exit(0)
 
 if __name__ == "__main__":
@@ -261,5 +455,4 @@ if __name__ == "__main__":
         asyncio.run(run_cycle())
     except Exception:
         pass
-    # Safety net
     os._exit(0)
