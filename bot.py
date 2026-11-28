@@ -204,10 +204,11 @@ def log(mem: dict, msg: str):
 # ====================== TELEGRAM ======================
 async def send_tg(session: aiohttp.ClientSession, text: str):
     if not TG_TOKEN or not TG_CHAT_ID:
+        print("Telegram skipped: missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID", flush=True)
         return
     url = f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage"
     try:
-        await session.post(
+        async with session.post(
             url,
             json={
                 "chat_id": TG_CHAT_ID,
@@ -216,9 +217,11 @@ async def send_tg(session: aiohttp.ClientSession, text: str):
                 "disable_web_page_preview": True,
             },
             timeout=12,
-        )
-    except Exception:
-        pass
+        ) as resp:
+            if resp.status != 200:
+                print(f"Telegram error {resp.status}: {await resp.text()}", flush=True)
+    except Exception as e:
+        print(f"Telegram exception: {e}", flush=True)
 
 
 # ====================== HELPERS ======================
@@ -275,6 +278,9 @@ async def is_btc_dumping(api: DerivClient) -> bool:
 
 def analyze(candles: list) -> dict:
     """Pure pandas implementation (no pandas_ta)."""
+    if not candles or len(candles) < 20:
+        return {"close": 0, "rsi": 50, "trend": "MIXED", "adx": 0, "efficiency": 0}
+
     df = pd.DataFrame(candles)
     for col in ["open", "high", "low", "close"]:
         df[col] = df[col].astype(float)
@@ -420,19 +426,24 @@ async def run_cycle():
                     return
 
             bal_res = await api.balance({"balance": 1})
-            balance = float(bal_res["balance"]["balance"])
+            balance = float(bal_res.get("balance", {}).get("balance", auth_info.get("balance", 0)))
             daily_cap = max(1.0, balance * MAX_DAILY_LOSS_PCT)
 
             today = datetime.datetime.now(timezone.utc).strftime("%Y-%m-%d")
             today_start = int(
                 datetime.datetime.now(timezone.utc).replace(hour=0, minute=0, second=0).timestamp()
             )
-            stmt = await api.statement({"statement": 1, "date_from": today_start, "limit": 80})
+
+            # FIXED: only count real contract trades (must have contract_id)
+            stmt = await api.statement({"statement": 1, "date_from": today_start, "limit": 100})
+            transactions = stmt.get("statement", {}).get("transactions", [])
             daily_pnl = sum(
-                float(t["amount"])
-                for t in stmt.get("statement", {}).get("transactions", [])
-                if t["action_type"] in ("buy", "sell")
+                float(t.get("amount", 0))
+                for t in transactions
+                if t.get("action_type") in ("buy", "sell") and t.get("contract_id")
             )
+
+            log(mem, f"Today's realized P&L from contracts: ${daily_pnl:+.2f} (limit ${-daily_cap:.2f})")
 
             if daily_pnl <= -daily_cap:
                 log(mem, f"DAILY LOSS LIMIT HIT (${daily_pnl:.2f})")
