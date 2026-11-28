@@ -28,7 +28,8 @@
     "Prefer HOLD when regime quality is questionable"
   ],
   "recent_logs": [
-    "[14:20 UTC] ERROR: wss://://derivws.com1089"
+    "[14:20 UTC] ERROR: wss://://derivws.com1089",
+    "[14:25 UTC] ERROR: wss://://derivws.com1089"
   ],
   "agent_debates": []
 }
