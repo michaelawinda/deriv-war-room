@@ -436,14 +436,15 @@ async def run_cycle():
                 datetime.datetime.now(timezone.utc).replace(hour=0, minute=0, second=0).timestamp()
             )
 
-            # FIXED: only count real contract trades from TODAY
+            # FIXED: only count real contract trades opened by this bot TODAY
             stmt = await api.statement({"statement": 1, "date_from": today_start, "limit": 100})
             transactions = stmt.get("statement", {}).get("transactions", [])
+            bot_contracts = set(mem.get("open_meta", {}).keys())
             daily_pnl = sum(
                 float(t.get("amount", 0))
                 for t in transactions
                 if t.get("action_type") in ("buy", "sell")
-                and t.get("contract_id")
+                and str(t.get("contract_id", "")) in bot_contracts
                 and int(t.get("transaction_time", 0)) >= today_start
             )
 
