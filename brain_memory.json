@@ -29,7 +29,11 @@
   ],
   "recent_logs": [
     "[20:25 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
-    "[20:26 UTC] Today's realized P&L from contracts: $+0.00 (limit $-250.00)"
+    "[20:26 UTC] Today's realized P&L from contracts: $+0.00 (limit $-250.00)",
+    "[21:17 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
+    "[21:17 UTC] Today's realized P&L from contracts: $+0.00 (limit $-250.00)",
+    "[21:17 UTC] cryBTCUSD: Score 0/88 (WEAK_REGIME) | 15m BEARISH ADX 23.9 Eff 0.23 RSI 40.8",
+    "[21:17 UTC] cryETHUSD: Score 0/88 (WEAK_REGIME) | 15m BEARISH ADX 19.5 Eff 0.006 RSI 44.1"
   ],
   "agent_debates": []
 }
