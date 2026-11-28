@@ -220,6 +220,8 @@ async def send_tg(session: aiohttp.ClientSession, text: str):
         ) as resp:
             if resp.status != 200:
                 print(f"Telegram error {resp.status}: {await resp.text()}", flush=True)
+            else:
+                print("Telegram message sent successfully", flush=True)
     except Exception as e:
         print(f"Telegram exception: {e}", flush=True)
 
@@ -434,13 +436,15 @@ async def run_cycle():
                 datetime.datetime.now(timezone.utc).replace(hour=0, minute=0, second=0).timestamp()
             )
 
-            # FIXED: only count real contract trades (must have contract_id)
+            # FIXED: only count real contract trades from TODAY
             stmt = await api.statement({"statement": 1, "date_from": today_start, "limit": 100})
             transactions = stmt.get("statement", {}).get("transactions", [])
             daily_pnl = sum(
                 float(t.get("amount", 0))
                 for t in transactions
-                if t.get("action_type") in ("buy", "sell") and t.get("contract_id")
+                if t.get("action_type") in ("buy", "sell")
+                and t.get("contract_id")
+                and int(t.get("transaction_time", 0)) >= today_start
             )
 
             log(mem, f"Today's realized P&L from contracts: ${daily_pnl:+.2f} (limit ${-daily_cap:.2f})")
