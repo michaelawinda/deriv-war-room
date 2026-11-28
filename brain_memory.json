@@ -34,7 +34,8 @@
     "[14:39 UTC] ERROR: 520, message='Invalid response status', url='wss://green.derivws.com/websockets/v3?app_id=1089'",
     "[14:53 UTC] ERROR: 404, message='Invalid response status', url='wss://deriv-relay.your-subdomain.workers.dev/websockets/v3?app_id=1089'",
     "[14:54 UTC] ERROR: 404, message='Invalid response status', url='wss://deriv-relay.your-subdomain.workers.dev/websockets/v3?app_id=1089'",
-    "[14:57 UTC] ERROR: 502, message='Invalid response status', url='wss://deriv-relay.michaelawinda1.workers.dev/websockets/v3?app_id=1089'"
+    "[14:57 UTC] ERROR: 502, message='Invalid response status', url='wss://deriv-relay.michaelawinda1.workers.dev/websockets/v3?app_id=1089'",
+    "[15:08 UTC] ERROR: All EU proxies failed (8 fetched): Cannot connect to host }<:80 ssl:default [Name or service not known]"
   ],
   "agent_debates": []
 }
