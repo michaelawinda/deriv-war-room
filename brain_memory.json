@@ -36,7 +36,8 @@
     "[14:54 UTC] ERROR: 404, message='Invalid response status', url='wss://deriv-relay.your-subdomain.workers.dev/websockets/v3?app_id=1089'",
     "[14:57 UTC] ERROR: 502, message='Invalid response status', url='wss://deriv-relay.michaelawinda1.workers.dev/websockets/v3?app_id=1089'",
     "[15:08 UTC] ERROR: All EU proxies failed (8 fetched): Cannot connect to host }<:80 ssl:default [Name or service not known]",
-    "[15:13 UTC] ERROR: All proxies failed (0 valid IPs tested): None"
+    "[15:13 UTC] ERROR: All proxies failed (0 valid IPs tested): None",
+    "[15:29 UTC] ERROR: wss://://onrender.com/websockets/v3?app_id=1089"
   ],
   "agent_debates": []
 }
