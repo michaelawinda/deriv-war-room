@@ -19,8 +19,7 @@ import numpy as np
 import pandas as pd
 
 # ====================== SECRETS ======================
-# Register your own App ID at https://api.deriv.com → Dashboard → Register application
-DERIV_APP_ID = os.environ.get("DERIV_APP_ID", "1089")  # replace with your own numeric App ID
+DERIV_APP_ID = os.environ.get("DERIV_APP_ID") or "355AxuPGeksyIrMZf56N6"
 DERIV_TOKEN = os.environ.get("DERIV_DEMO_TOKEN") or os.environ.get("DERIV_TOKEN")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
