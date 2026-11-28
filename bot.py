@@ -15,7 +15,6 @@ from datetime import timezone
 import aiohttp
 import numpy as np
 import pandas as pd
-import pandas_ta as ta
 
 class DerivClient:
     def __init__(self, session: aiohttp.ClientSession, app_id: int):
