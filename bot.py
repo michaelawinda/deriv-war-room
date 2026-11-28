@@ -55,7 +55,7 @@ class DerivClient:
             await self.ws.close()
 
 # ====================== SECRETS ======================
-DERIV_APP_ID = 355vObyMuYjYMgIRxYO86
+DERIV_APP_ID = 355vVWVGjaKl0gRtWFRlc
 DERIV_TOKEN = os.environ.get("DERIV_DEMO_TOKEN") or os.environ.get("DERIV_TOKEN")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
