@@ -11,7 +11,7 @@ permissions:
 jobs:
   trade:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 5
 
     steps:
       - name: Checkout
@@ -21,23 +21,25 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: 'pip'
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install aiohttp numpy pandas
 
       - name: Run bot
-        timeout-minutes: 4          # increased slightly
+        timeout-minutes: 3
         env:
+          DERIV_APP_ID: ${{ secrets.DERIV_APP_ID }}
           DERIV_DEMO_TOKEN: ${{ secrets.DERIV_DEMO_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python bot.py
+        run: python -u bot.py
 
       - name: Persist memory
-        if: always()                # still try to save memory even if bot times out
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
