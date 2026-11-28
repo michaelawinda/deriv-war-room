@@ -2,6 +2,7 @@ import streamlit as st
 import json
 import os
 import asyncio
+import aiohttp
 from datetime import datetime, timezone
 from streamlit_autorefresh import st_autorefresh
 
@@ -26,8 +27,23 @@ st.markdown("""
 st_autorefresh(interval=25 * 1000, key="refresh")
 
 MEMORY_FILE = "brain_memory.json"
+GITHUB_RAW_MEM = "".join([
+    "https://githubusercontent.com",
+    "michaelawinda/deriv-war-room/main/brain_memory.json"
+])
 
+
+@st.cache_data(ttl=20)
 def load_mem():
+    # Fetch latest committed brain_memory.json from GitHub first
+    try:
+        import urllib.request
+        with urllib.request.urlopen(f"{GITHUB_RAW_MEM}?t={int(datetime.now().timestamp())}", timeout=6) as r:
+            if r.status == 200:
+                return json.loads(r.read().decode("utf-8"))
+    except Exception:
+        pass
+
     if os.path.exists(MEMORY_FILE):
         try:
             with open(MEMORY_FILE) as f:
@@ -36,34 +52,65 @@ def load_mem():
             pass
     return {}
 
+
 mem = load_mem()
 
-# ========== LIVE DERIV DATA ==========
+
+# ========== LIVE DERIV DATA (NEW API) ==========
 @st.cache_data(ttl=30)
 def get_live_deriv():
     token = st.secrets.get("DERIV_DEMO_TOKEN") or st.secrets.get("DERIV_TOKEN")
+    app_id = st.secrets.get("DERIV_APP_ID", "355AxuPGeksyIrMZf56N6")
     if not token:
-        return None, None, "No token in secrets"
+        return None, None, "No DERIV_DEMO_TOKEN in Streamlit secrets"
+
+    async def _fetch():
+        base_http = "".join(["https://", "api.derivws", ".com/trading/v1/options"])
+        headers = {
+            "Authorization": f"Bearer {token}",
+            "Deriv-App-ID": str(app_id),
+            "Content-Type": "application/json"
+        }
+        async with aiohttp.ClientSession() as session:
+            async with session.get(f"{base_http}/accounts", headers=headers, timeout=12) as r:
+                if r.status != 200:
+                    return None, None, f"Accounts error {r.status}"
+                accounts = (await r.json()).get("data", [])
+
+            demo = next(
+                (a for a in accounts if a.get("account_type") == "demo" or str(a.get("account_id", "")).startswith(("VRT", "DOT"))),
+                None
+            )
+            if not demo:
+                return None, None, "No demo account found"
+
+            acc_id = demo["account_id"]
+            async with session.post(f"{base_http}/accounts/{acc_id}/otp", headers=headers, timeout=12) as r:
+                if r.status not in (200, 201):
+                    return float(demo.get("balance", 0)), [], f"OTP status {r.status}"
+                ws_url = (await r.json())["data"]["url"]
+
+            async with session.ws_connect(ws_url, timeout=12) as ws:
+                await ws.send_json({"balance": 1, "req_id": 1})
+                bal_msg = await asyncio.wait_for(ws.receive_json(), timeout=10)
+                balance = float(bal_msg.get("balance", {}).get("balance", demo.get("balance", 0)))
+
+                await ws.send_json({"portfolio": 1, "req_id": 2})
+                port_msg = await asyncio.wait_for(ws.receive_json(), timeout=10)
+                contracts = port_msg.get("portfolio", {}).get("contracts", [])
+                return balance, contracts, None
+
     try:
-        from deriv_api import DerivAPI
-        async def _fetch():
-            api = DerivAPI(app_id=1089)
-            await api.authorize(token)
-            bal = await api.balance({"balance": 1})
-            port = await api.portfolio({"portfolio": 1})
-            await api.clear()
-            balance = float(bal["balance"]["balance"])
-            contracts = port.get("portfolio", {}).get("contracts", [])
-            return balance, contracts, None
         return asyncio.run(_fetch())
     except Exception as e:
         return None, None, str(e)
+
 
 live_balance, live_contracts, live_error = get_live_deriv()
 
 # ========== HEADER ==========
 st.title("⚔️ DERIV WAR ROOM")
-st.caption("Multi-Agent Terminal • Forex + Crypto • Live")
+st.caption("Multi-Agent Terminal • Forex + Crypto • Live Demo Monitor")
 
 # ========== TOP METRICS ==========
 c1, c2, c3, c4, c5, c6 = st.columns(6)
@@ -95,7 +142,7 @@ with left:
     st.subheader("🧠 Agent Debate Feed")
     debates = mem.get("agent_debates", [])[::-1]
     if not debates:
-        st.info("Waiting for first high-quality setup...")
+        st.info("Waiting for first high-quality setup (Score ≥ 88)...")
     for d in debates[:10]:
         st.markdown(f"**{d.get('symbol')}** • `{d.get('direction')}` • Score `{d.get('score')}`")
         st.markdown(f"""
