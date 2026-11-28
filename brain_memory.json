@@ -6,15 +6,29 @@
   "daily_trades": {},
   "min_score": 88,
   "asset_stats": {
-    "cryBTCUSD": {"wins": 0, "losses": 0, "net": 0.0},
-    "cryETHUSD": {"wins": 0, "losses": 0, "net": 0.0},
-    "frxEURUSD": {"wins": 0, "losses": 0, "net": 0.0}
+    "cryBTCUSD": {
+      "wins": 0,
+      "losses": 0,
+      "net": 0.0
+    },
+    "cryETHUSD": {
+      "wins": 0,
+      "losses": 0,
+      "net": 0.0
+    },
+    "frxEURUSD": {
+      "wins": 0,
+      "losses": 0,
+      "net": 0.0
+    }
   },
   "learned_rules": [
     "Require multi-timeframe confluence and high Efficiency Ratio",
     "Never trade against the clear 4h trend",
     "Prefer HOLD when regime quality is questionable"
   ],
-  "recent_logs": [],
+  "recent_logs": [
+    "[14:20 UTC] ERROR: wss://://derivws.com1089"
+  ],
   "agent_debates": []
 }
