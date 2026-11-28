@@ -357,48 +357,75 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # ========== 4. ASSET CARDS GRID ==========
-cards_html = '<div class="section-card"><div class="section-header"><span>Monitored Assets</span><span style="color:#94a3b8;font-size:11px;">3 pairs</span></div><div class="trade-grid">'
+card_items = []
 for sym in ["cryBTCUSD", "cryETHUSD", "frxEURUSD"]:
     st_data = stats.get(sym, {"wins": 0, "losses": 0, "net": 0.0})
     w, l, n = st_data.get("wins", 0), st_data.get("losses", 0), st_data.get("net", 0.0)
     short_name = sym.replace("cry", "").replace("frx", "")
     cls = "warn" if n < 0 else ""
-    cards_html += f"""
-    <div class="mini-card {cls}">
-        <div class="mini-sym">{short_name}</div>
-        <div class="mini-pct {cls}">{w}W / {l}L</div>
-        <div class="mini-pnl">{'+' if n >= 0 else ''}${n:.2f}</div>
-    </div>
-    """
-cards_html += "</div></div>"
-st.markdown(cards_html, unsafe_allow_html=True)
+    card_items.append(
+        f'<div class="mini-card {cls}">'
+        f'<div class="mini-sym">{short_name}</div>'
+        f'<div class="mini-pct {cls}">{w}W / {l}L</div>'
+        f'<div class="mini-pnl">{"+" if n >= 0 else ""}${n:.2f}</div>'
+        f'</div>'
+    )
 
-# ========== 5. CHAT-STYLE LIVE AGENT FEED ==========
-logs = mem.get("recent_logs", [])[-8:][::-1]
-feed_html = """
-<div class="chat-wrap">
-    <div style="font-size:12px;font-weight:700;margin-bottom:10px;color:#cbd5e1;">
-        🤖 War Room Bot <span style="color:#64748b;font-weight:400;">in Deriv terminal</span>
-    </div>
-    <div class="chat-bubble user">armed and watching. strict risk gates active.</div>
-"""
-if not logs:
-    feed_html += '<div class="chat-bubble">Waiting for next 5-minute scan cycle...</div>'
+st.markdown(
+    '<div class="section-card">'
+    '<div class="section-header"><span>Monitored Assets</span><span style="color:#94a3b8;font-size:11px;">3 pairs</span></div>'
+    f'<div class="trade-grid">{"".join(card_items)}</div>'
+    '</div>',
+    unsafe_allow_html=True
+)
+
+# ========== 5. AI AGENT CONVERSATION & LIVE FEED ==========
+logs = mem.get("recent_logs", [])[-6:][::-1]
+debates = mem.get("agent_debates", [])[-3:][::-1]
+
+bubbles = [
+    '<div class="chat-bubble user">stay disciplined. protect the $10,000 demo capital.</div>',
+    '<div class="chat-bubble" style="border-left-color:#22c55e;"><b>🛡️ Risk Officer:</b> Copy that. Gate locked at Score ≥ 88, max 3 trades/day, 2.5% daily loss cap armed.</div>'
+]
+
+if debates:
+    for d in debates:
+        q = d.get("quant", {})
+        r = d.get("risk", {})
+        sym = d.get("symbol", "")
+        direction = d.get("direction", "")
+        score = d.get("score", 0)
+        conf = r.get("confidence", 0)
+        approved = "✅ APPROVED" if r.get("approve") else "🛑 VETOED"
+        bubbles.append(
+            f'<div class="chat-bubble" style="border-left-color:#f97316;">'
+            f'<b>📊 Quant Analyst ({sym} • Score {score}):</b> Proposing <b>{direction}</b>. {q.get("thesis", "")[:180]}'
+            f'</div>'
+        )
+        bubbles.append(
+            f'<div class="chat-bubble" style="border-left-color:#3b82f6;">'
+            f'<b>⚖️ Risk Officer ({approved} • {conf}%):</b> {r.get("reason", "")[:180]}'
+            f'</div>'
+        )
 else:
-    for line in logs:
-        feed_html += f'<div class="chat-bubble">{line}</div>'
+    bubbles.append(
+        '<div class="chat-bubble" style="border-left-color:#f97316;">'
+        '<b>📊 Quant Analyst:</b> Scanning 15m / 1h / 4h alignment across BTC, ETH, and EURUSD. Waiting for a clean ≥ 88 setup before pitching to Risk Officer.'
+        '</div>'
+    )
 
-debates = mem.get("agent_debates", [])[-2:][::-1]
-for d in debates:
-    feed_html += f"""
-    <div class="chat-bubble" style="border-left-color:#3b82f6;">
-        <b>{d.get('symbol')} ({d.get('direction')} • Score {d.get('score')})</b><br>
-        Quant: {d.get('quant', {}).get('thesis', '')[:160]}<br>
-        Risk ({d.get('risk', {}).get('confidence', 0)}%): {d.get('risk', {}).get('reason', '')[:140]}
-    </div>
-    """
-feed_html += "</div>"
-st.markdown(feed_html, unsafe_allow_html=True)
+for line in logs:
+    bubbles.append(f'<div class="chat-bubble">{line}</div>')
+
+st.markdown(
+    '<div class="chat-wrap">'
+    '<div style="font-size:12px;font-weight:700;margin-bottom:10px;color:#cbd5e1;">'
+    '🤖 War Room Agent Comms <span style="color:#64748b;font-weight:400;">• Quant vs Risk Officer</span>'
+    '</div>'
+    f'{"".join(bubbles)}'
+    '</div>',
+    unsafe_allow_html=True
+)
 
 if live_error:
     st.caption(f"Sync note: {live_error}")
