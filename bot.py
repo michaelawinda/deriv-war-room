@@ -26,9 +26,35 @@ class DerivClient:
         self._lock = asyncio.Lock()
 
     async def connect(self):
-        relay_host = "deriv-relay.michaelawinda1.workers.dev"
-        u = "".join(["wss://", relay_host, "/websockets/v3?app_id=", str(DERIV_APP_ID)])
-        self.ws = await asyncio.wait_for(self.session.ws_connect(u, heartbeat=20), timeout=15)
+        u = "".join(["wss://", "ws.derivws", ".com/websockets/v3?app_id=", str(DERIV_APP_ID)])
+        headers = {
+            "Origin": "https://deriv.com",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+        }
+        sources = [
+            "https://proxyscrape.com",
+            "https://proxy-list.download"
+        ]
+        proxies = []
+        for src in sources:
+            try:
+                async with self.session.get(src, timeout=8) as r:
+                    if r.status == 200:
+                        proxies.extend([p.strip() for p in (await r.text()).splitlines() if ":" in p])
+            except Exception:
+                pass
+
+        last_err = None
+        for p in list(dict.fromkeys(proxies))[:20]:
+            try:
+                self.ws = await asyncio.wait_for(
+                    self.session.ws_connect(u, proxy=f"http://{p}", headers=headers, heartbeat=20),
+                    timeout=6
+                )
+                return
+            except Exception as e:
+                last_err = e
+        raise RuntimeError(f"All EU proxies failed ({len(proxies)} fetched): {last_err}")
 
     async def send(self, payload: dict, timeout: float = 15.0) -> dict:
         async with self._lock:
