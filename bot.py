@@ -25,40 +25,10 @@ class DerivClient:
         self.req_id = 0
         self._lock = asyncio.Lock()
         
-        async def connect(self):
-        import re
-        u = "".join(["wss://", "ws.derivws", ".com/websockets/v3?app_id=", str(DERIV_APP_ID)])
-        headers = {
-            "Origin": "https://deriv.com",
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
-        }
-        sources = [
-            "https://githubusercontent.com",
-            "https://githubusercontent.com",
-            "https://proxyscrape.com"
-        ]
-        proxies = []
-        for src in sources:
-            try:
-                async with self.session.get(src, timeout=8) as r:
-                    if r.status == 200:
-                        text = await r.text()
-                        proxies.extend(re.findall(r"\b\d{1,3}(?:\.\d{1,3}){3}:\d{2,5}\b", text))
-            except Exception:
-                pass
-
-        unique_proxies = list(dict.fromkeys(proxies))
-        last_err = None
-        for p in unique_proxies[:25]:
-            try:
-                self.ws = await asyncio.wait_for(
-                    self.session.ws_connect(u, proxy=f"http://{p}", headers=headers, heartbeat=20),
-                    timeout=5
-                )
-                return
-            except Exception as e:
-                last_err = e
-        raise RuntimeError(f"All proxies failed ({len(unique_proxies)} valid IPs tested): {last_err}")
+    async def connect(self):
+        relay_host = "://onrender.com"
+        u = "".join(["wss://", relay_host, "/websockets/v3?app_id=", str(DERIV_APP_ID)])
+        self.ws = await asyncio.wait_for(self.session.ws_connect(u, heartbeat=20), timeout=45)
 
     async def send(self, payload: dict, timeout: float = 15.0) -> dict:
         async with self._lock:
