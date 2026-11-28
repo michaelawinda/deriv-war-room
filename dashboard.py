@@ -9,20 +9,9 @@ from streamlit_autorefresh import st_autorefresh
 st.set_page_config(
     page_title="DERIV WAR ROOM",
     page_icon="⚔️",
-    layout="wide",
-    initial_sidebar_state="expanded"
+    layout="centered",
+    initial_sidebar_state="collapsed"
 )
-
-st.markdown("""
-<style>
-    .stApp { background-color: #0b0f19; color: #e2e8f0; }
-    .block-container { padding-top: 1.2rem; }
-    .metric-card { background: #1e293b; padding: 18px; border-radius: 12px; border: 1px solid #334155; }
-    .agent-box { background: #0f172a; padding: 14px; border-radius: 10px; margin-bottom: 10px; border-left: 4px solid #3b82f6; }
-    .risk-box { border-left: 4px solid #ef4444 !important; }
-    .log-box { font-family: 'JetBrains Mono', monospace; font-size: 13px; background: #020617; padding: 12px; border-radius: 8px; }
-</style>
-""", unsafe_allow_html=True)
 
 st_autorefresh(interval=25 * 1000, key="refresh")
 
@@ -35,7 +24,6 @@ GITHUB_RAW_MEM = "".join([
 
 @st.cache_data(ttl=20)
 def load_mem():
-    # Fetch latest committed brain_memory.json from GitHub first
     try:
         import urllib.request
         with urllib.request.urlopen(f"{GITHUB_RAW_MEM}?t={int(datetime.now().timestamp())}", timeout=6) as r:
@@ -43,7 +31,6 @@ def load_mem():
                 return json.loads(r.read().decode("utf-8"))
     except Exception:
         pass
-
     if os.path.exists(MEMORY_FILE):
         try:
             with open(MEMORY_FILE) as f:
@@ -53,16 +40,12 @@ def load_mem():
     return {}
 
 
-mem = load_mem()
-
-
-# ========== LIVE DERIV DATA (NEW API) ==========
 @st.cache_data(ttl=30)
 def get_live_deriv():
     token = st.secrets.get("DERIV_DEMO_TOKEN") or st.secrets.get("DERIV_TOKEN")
     app_id = st.secrets.get("DERIV_APP_ID", "355AxuPGeksyIrMZf56N6")
     if not token:
-        return None, None, "No DERIV_DEMO_TOKEN in Streamlit secrets"
+        return None, [], "No token"
 
     async def _fetch():
         base_http = "".join(["https://", "api.derivws", ".com/trading/v1/options"])
@@ -74,7 +57,7 @@ def get_live_deriv():
         async with aiohttp.ClientSession() as session:
             async with session.get(f"{base_http}/accounts", headers=headers, timeout=12) as r:
                 if r.status != 200:
-                    return None, None, f"Accounts error {r.status}"
+                    return None, [], f"HTTP {r.status}"
                 accounts = (await r.json()).get("data", [])
 
             demo = next(
@@ -82,12 +65,12 @@ def get_live_deriv():
                 None
             )
             if not demo:
-                return None, None, "No demo account found"
+                return None, [], "No demo account"
 
             acc_id = demo["account_id"]
             async with session.post(f"{base_http}/accounts/{acc_id}/otp", headers=headers, timeout=12) as r:
                 if r.status not in (200, 201):
-                    return float(demo.get("balance", 0)), [], f"OTP status {r.status}"
+                    return float(demo.get("balance", 0)), [], None
                 ws_url = (await r.json())["data"]["url"]
 
             async with session.ws_connect(ws_url, timeout=12) as ws:
@@ -103,78 +86,319 @@ def get_live_deriv():
     try:
         return asyncio.run(_fetch())
     except Exception as e:
-        return None, None, str(e)
+        return None, [], str(e)
 
 
+mem = load_mem()
 live_balance, live_contracts, live_error = get_live_deriv()
 
-# ========== HEADER ==========
-st.title("⚔️ DERIV WAR ROOM")
-st.caption("Multi-Agent Terminal • Forex + Crypto • Live Demo Monitor")
+# Calculate stats
+stats = mem.get("asset_stats", {})
+total_wins = sum(v.get("wins", 0) for v in stats.values())
+total_losses = sum(v.get("losses", 0) for v in stats.values())
+total_trades = total_wins + total_losses
+win_rate = int((total_wins / total_trades) * 100) if total_trades > 0 else 100
+net_pnl = sum(v.get("net", 0.0) for v in stats.values())
+bal_str = f"${live_balance:,.2f}" if live_balance is not None else "$10,000.00"
+is_active = mem.get("consecutive_losses", 0) < 2
 
-# ========== TOP METRICS ==========
-c1, c2, c3, c4, c5, c6 = st.columns(6)
+# ========== CUSTOM BENTO CSS ==========
+st.markdown("""
+<style>
+    @import url('https://googleapis.com');
 
-with c1:
-    status = "ACTIVE" if mem.get("consecutive_losses", 0) < 2 else "PAUSED"
-    st.metric("Status", status)
-with c2:
-    st.metric("Live Balance", f"${live_balance:.2f}" if live_balance is not None else "—")
-with c3:
-    st.metric("Open Positions", len(live_contracts) if live_contracts is not None else len(mem.get("open_meta", {})))
-with c4:
-    st.metric("Consecutive Losses", mem.get("consecutive_losses", 0))
-with c5:
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    st.metric("Trades Today", mem.get("daily_trades", {}).get(today, 0))
-with c6:
-    st.metric("Min Score Gate", mem.get("min_score", 88))
+    .stApp {
+        background-color: #0b0d10;
+        color: #f1f5f9;
+        font-family: 'Inter', sans-serif;
+    }
+    header[data-testid="stHeader"] { display: none; }
+    .block-container {
+        max-width: 520px !important;
+        padding: 1rem 0.9rem 3rem 0.9rem !important;
+    }
+
+    /* Top Pill Bar */
+    .top-pill-bar {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 14px;
+    }
+    .top-pill {
+        background: #171a21;
+        border: 1px solid #262b36;
+        border-radius: 999px;
+        padding: 6px 16px;
+        font-size: 13px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .pill-pos { color: #22c55e; }
+
+    /* Hero Card */
+    .hero-card {
+        background: linear-gradient(145deg, #161920 0%, #111318 100%);
+        border: 1px solid #252a34;
+        border-radius: 22px;
+        padding: 20px;
+        margin-bottom: 14px;
+        box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+    }
+    .hero-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 14px;
+    }
+    .bot-title {
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: -0.3px;
+        margin: 0;
+    }
+    .terminal-badge {
+        display: inline-block;
+        background: #d97742;
+        color: #0b0d10;
+        font-size: 10px;
+        font-weight: 800;
+        padding: 2px 8px;
+        border-radius: 5px;
+        margin-top: 4px;
+        letter-spacing: 0.5px;
+    }
+    .live-pill {
+        background: rgba(34, 197, 94, 0.12);
+        border: 1px solid rgba(34, 197, 94, 0.35);
+        color: #22c55e;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 999px;
+    }
+    .bal-label {
+        font-size: 11px;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+    }
+    .bal-amount {
+        font-size: 40px;
+        font-weight: 800;
+        color: #22c55e;
+        line-height: 1.1;
+        margin: 4px 0 8px 0;
+        letter-spacing: -1px;
+    }
+    .bal-sub {
+        font-size: 12px;
+        color: #94a3b8;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .win-badge {
+        background: #232730;
+        color: #e2e8f0;
+        padding: 2px 8px;
+        border-radius: 6px;
+        font-weight: 700;
+    }
+
+    /* Section Card */
+    .section-card {
+        background: #14171d;
+        border: 1px solid #232832;
+        border-radius: 18px;
+        padding: 16px;
+        margin-bottom: 14px;
+    }
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+    .seg-bar {
+        display: flex;
+        height: 8px;
+        border-radius: 999px;
+        overflow: hidden;
+        gap: 3px;
+        margin-bottom: 10px;
+    }
+    .seg-1 { flex: 4; background: #f97316; }
+    .seg-2 { flex: 2.5; background: #eab308; }
+    .seg-3 { flex: 2; background: #22c55e; }
+    .seg-4 { flex: 1.5; background: #3b82f6; }
+
+    .agent-legend {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        color: #94a3b8;
+    }
+
+    /* 3-Column Asset / Trade Grid */
+    .trade-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+    }
+    .mini-card {
+        background: #1a1e26;
+        border: 1px solid #282e3a;
+        border-left: 3px solid #22c55e;
+        border-radius: 12px;
+        padding: 10px 9px;
+    }
+    .mini-card.warn { border-left-color: #ef4444; }
+    .mini-sym {
+        font-size: 11px;
+        font-weight: 700;
+        color: #e2e8f0;
+        margin-bottom: 4px;
+    }
+    .mini-pct {
+        font-size: 16px;
+        font-weight: 800;
+        color: #22c55e;
+    }
+    .mini-pct.warn { color: #f87171; }
+    .mini-pnl {
+        font-size: 10px;
+        color: #94a3b8;
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Chat Feed Bubbles */
+    .chat-wrap {
+        background: #14171d;
+        border: 1px solid #232832;
+        border-radius: 18px;
+        padding: 14px;
+    }
+    .chat-bubble {
+        background: #1c2029;
+        border-left: 3px solid #f97316;
+        border-radius: 10px;
+        padding: 8px 11px;
+        margin-bottom: 8px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11.5px;
+        color: #e2e8f0;
+        line-height: 1.4;
+    }
+    .chat-bubble.user {
+        background: #2563eb;
+        border-left: none;
+        color: #ffffff;
+        margin-left: 24px;
+        font-family: 'Inter', sans-serif;
+    }
+</style>
+""", unsafe_allow_html=True)
+
+# ========== 1. TOP PILL ==========
+st.markdown(f"""
+<div class="top-pill-bar">
+    <div class="top-pill">
+        <span>⚔️ WAR ROOM</span>
+        <span class="pill-pos">{'+' if net_pnl >= 0 else ''}${net_pnl:.2f}</span>
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
+# ========== 2. HERO BALANCE CARD ==========
+status_text = "● LIVE" if is_active else "● PAUSED"
+st.markdown(f"""
+<div class="hero-card">
+    <div class="hero-header">
+        <div>
+            <div class="bot-title">War Room Bot</div>
+            <div class="terminal-badge">DERIV DEMO TERMINAL</div>
+        </div>
+        <div class="live-pill">{status_text}</div>
+    </div>
+    <div class="bal-label">DEMO BALANCE • DOT92286262</div>
+    <div class="bal-amount">{bal_str}</div>
+    <div class="bal-sub">
+        <span style="color:#22c55e;font-weight:700;">{'+' if net_pnl >= 0 else ''}${net_pnl:.2f}</span>
+        <span>Gate ≥ {mem.get('min_score', 88)}</span>
+        <span class="win-badge">{total_trades} trades • {win_rate}% win</span>
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
+# ========== 3. AGENT CONTRIBUTION BAR ==========
+st.markdown("""
+<div class="section-card">
+    <div class="section-header">
+        <span>Agent War Room</span>
+        <span style="color:#38bdf8;font-size:11px;">4 active gates</span>
+    </div>
+    <div class="seg-bar">
+        <div class="seg-1"></div>
+        <div class="seg-2"></div>
+        <div class="seg-3"></div>
+        <div class="seg-4"></div>
+    </div>
+    <div class="agent-legend">
+        <span>🟠 Quant</span>
+        <span>🟡 Risk</span>
+        <span>🟢 Crypto</span>
+        <span>🔵 Forex</span>
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
+# ========== 4. ASSET CARDS GRID ==========
+cards_html = '<div class="section-card"><div class="section-header"><span>Monitored Assets</span><span style="color:#94a3b8;font-size:11px;">3 pairs</span></div><div class="trade-grid">'
+for sym in ["cryBTCUSD", "cryETHUSD", "frxEURUSD"]:
+    st_data = stats.get(sym, {"wins": 0, "losses": 0, "net": 0.0})
+    w, l, n = st_data.get("wins", 0), st_data.get("losses", 0), st_data.get("net", 0.0)
+    short_name = sym.replace("cry", "").replace("frx", "")
+    cls = "warn" if n < 0 else ""
+    cards_html += f"""
+    <div class="mini-card {cls}">
+        <div class="mini-sym">{short_name}</div>
+        <div class="mini-pct {cls}">{w}W / {l}L</div>
+        <div class="mini-pnl">{'+' if n >= 0 else ''}${n:.2f}</div>
+    </div>
+    """
+cards_html += "</div></div>"
+st.markdown(cards_html, unsafe_allow_html=True)
+
+# ========== 5. CHAT-STYLE LIVE AGENT FEED ==========
+logs = mem.get("recent_logs", [])[-8:][::-1]
+feed_html = """
+<div class="chat-wrap">
+    <div style="font-size:12px;font-weight:700;margin-bottom:10px;color:#cbd5e1;">
+        🤖 War Room Bot <span style="color:#64748b;font-weight:400;">in Deriv terminal</span>
+    </div>
+    <div class="chat-bubble user">armed and watching. strict risk gates active.</div>
+"""
+if not logs:
+    feed_html += '<div class="chat-bubble">Waiting for next 5-minute scan cycle...</div>'
+else:
+    for line in logs:
+        feed_html += f'<div class="chat-bubble">{line}</div>'
+
+debates = mem.get("agent_debates", [])[-2:][::-1]
+for d in debates:
+    feed_html += f"""
+    <div class="chat-bubble" style="border-left-color:#3b82f6;">
+        <b>{d.get('symbol')} ({d.get('direction')} • Score {d.get('score')})</b><br>
+        Quant: {d.get('quant', {}).get('thesis', '')[:160]}<br>
+        Risk ({d.get('risk', {}).get('confidence', 0)}%): {d.get('risk', {}).get('reason', '')[:140]}
+    </div>
+    """
+feed_html += "</div>"
+st.markdown(feed_html, unsafe_allow_html=True)
 
 if live_error:
-    st.caption(f"Live data note: {live_error}")
-
-st.divider()
-
-# ========== MAIN PANELS ==========
-left, right = st.columns([1.5, 1])
-
-with left:
-    st.subheader("🧠 Agent Debate Feed")
-    debates = mem.get("agent_debates", [])[::-1]
-    if not debates:
-        st.info("Waiting for first high-quality setup (Score ≥ 88)...")
-    for d in debates[:10]:
-        st.markdown(f"**{d.get('symbol')}** • `{d.get('direction')}` • Score `{d.get('score')}`")
-        st.markdown(f"""
-        <div class="agent-box">
-        <b>📊 Quant Analyst</b><br>
-        {d.get('quant', {}).get('thesis', '—')[:340]}
-        </div>
-        <div class="agent-box risk-box">
-        <b>⚖️ Risk Officer</b> — Confidence {d.get('risk', {}).get('confidence', '—')}%<br>
-        {d.get('risk', {}).get('reason', '—')[:300]}
-        </div>
-        """, unsafe_allow_html=True)
-        st.caption(d.get("time", "")[:19].replace("T", " "))
-        st.markdown("---")
-
-with right:
-    st.subheader("📜 Live System Logs")
-    logs = mem.get("recent_logs", [])[::-1]
-    log_text = "\n".join(logs[:45]) if logs else "No activity yet."
-    st.code(log_text, language="text")
-
-    st.subheader("🛡️ Risk Rules")
-    for rule in mem.get("learned_rules", []):
-        st.markdown(f"• {rule}")
-
-    if live_contracts:
-        st.subheader("📌 Open Contracts")
-        for c in live_contracts:
-            st.write(c)
-
-st.divider()
-st.subheader("📈 Asset Performance")
-st.json(mem.get("asset_stats", {}))
-
-st.caption("War Room auto-refreshes every 25 seconds • Linked to Telegram alerts")
+    st.caption(f"Sync note: {live_error}")
