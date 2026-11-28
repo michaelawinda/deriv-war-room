@@ -2,8 +2,8 @@ name: Deriv War Room Bot
 
 on:
   schedule:
-    - cron: '*/5 * * * *'   # every 5 minutes
-  workflow_dispatch:        # allow manual runs
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -28,7 +28,7 @@ jobs:
           pip install -r requirements.txt
 
       - name: Run bot
-        timeout-minutes: 3
+        timeout-minutes: 4          # increased slightly
         env:
           DERIV_DEMO_TOKEN: ${{ secrets.DERIV_DEMO_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -37,6 +37,7 @@ jobs:
         run: python bot.py
 
       - name: Persist memory
+        if: always()                # still try to save memory even if bot times out
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
