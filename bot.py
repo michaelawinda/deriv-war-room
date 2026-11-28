@@ -26,7 +26,7 @@ class DerivClient:
         self._lock = asyncio.Lock()
         
     async def connect(self):
-        relay_host = "".join(["deriv-eu-relay", ".onrender.com"])
+        relay_host = "".join(["ws.derivws", ".com"])
         u = "".join(["wss://", relay_host, "/websockets/v3?app_id=", str(DERIV_APP_ID)])
         self.ws = await asyncio.wait_for(self.session.ws_connect(u, heartbeat=20), timeout=45)
 
