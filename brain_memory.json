@@ -30,7 +30,8 @@
   "recent_logs": [
     "[14:20 UTC] ERROR: wss://://derivws.com1089",
     "[14:25 UTC] ERROR: wss://://derivws.com1089",
-    "[14:35 UTC] ERROR: 520, message='Invalid response status', url='wss://ws.derivws.com/websockets/v3?app_id=1089'"
+    "[14:35 UTC] ERROR: 520, message='Invalid response status', url='wss://ws.derivws.com/websockets/v3?app_id=1089'",
+    "[14:39 UTC] ERROR: 520, message='Invalid response status', url='wss://green.derivws.com/websockets/v3?app_id=1089'"
   ],
   "agent_debates": []
 }
