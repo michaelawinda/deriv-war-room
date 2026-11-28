@@ -27,6 +27,8 @@
     "Never trade against the clear 4h trend",
     "Prefer HOLD when regime quality is questionable"
   ],
-  "recent_logs": [],
+  "recent_logs": [
+    "[19:44 UTC] ERROR: 520, message='Invalid response status', url='wss://ws.derivws.com/websockets/v3?app_id=355AxuPGeksyIrMZf56N6'"
+  ],
   "agent_debates": []
 }
