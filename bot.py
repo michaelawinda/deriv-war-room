@@ -538,6 +538,11 @@ async def run_cycle():
                     continue
 
                 score, direction = compute_score(tf15, tf1h, tf4h)
+                log(
+                    mem,
+                    f"{symbol}: Score {score}/{mem.get('min_score', MIN_SCORE)} ({direction}) | "
+                    f"15m {tf15['trend']} ADX {tf15['adx']} Eff {tf15['efficiency']} RSI {tf15['rsi']}"
+                )
                 if score < mem.get("min_score", MIN_SCORE):
                     continue
 
