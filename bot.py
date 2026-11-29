@@ -386,11 +386,13 @@ async def gemini_call(session: aiohttp.ClientSession, system: str, user_data: di
     try:
         async with session.post(url, json=body, timeout=22) as resp:
             if resp.status != 200:
+                print(f"Gemini HTTP {resp.status}: {(await resp.text())[:200]}", flush=True)
                 return None
             data = await resp.json()
             text = data["candidates"][0]["content"]["parts"][0]["text"]
             return json.loads(text)
-    except Exception:
+    except Exception as e:
+        print(f"Gemini exception: {e}", flush=True)
         return None
 
 def update_after_close(mem: dict, symbol: str, profit: float):
