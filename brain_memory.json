@@ -51,10 +51,6 @@
     "Avoid trading against strong short-term momentum"
   ],
   "recent_logs": [
-    "[14:55 UTC] R_75: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 21.5 Eff 0.2 RSI 40.0",
-    "[14:55 UTC] R_100: Position already open \u2192 skipping duplicate entry",
-    "[14:55 UTC] cryBTCUSD: Score 0/64 (NO_1H_ALIGN) | 15m BULLISH ADX 35.0 Eff 0.479 RSI 69.1",
-    "[15:00 UTC] Connected to DEMO account DOT92286262 | Balance: $9995.64",
     "[15:00 UTC] R_75: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 21.8 Eff 0.316 RSI 38.9",
     "[15:00 UTC] R_100: Position already open \u2192 skipping duplicate entry",
     "[15:00 UTC] cryBTCUSD: Score 0/64 (NO_1H_ALIGN) | 15m BULLISH ADX 35.6 Eff 0.383 RSI 66.3",
@@ -130,7 +126,11 @@
     "[16:30 UTC] Connected to DEMO account DOT92286262 | Balance: $9996.91",
     "[16:30 UTC] R_75: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 21.0 Eff 0.028 RSI 50.9",
     "[16:30 UTC] R_100: Position already open \u2192 skipping duplicate entry",
-    "[16:30 UTC] cryBTCUSD: Score 0/64 (NO_1H_ALIGN) | 15m BULLISH ADX 39.1 Eff 0.489 RSI 64.2"
+    "[16:30 UTC] cryBTCUSD: Score 0/64 (NO_1H_ALIGN) | 15m BULLISH ADX 39.1 Eff 0.489 RSI 64.2",
+    "[16:35 UTC] Connected to DEMO account DOT92286262 | Balance: $9996.91",
+    "[16:35 UTC] R_75: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 20.8 Eff 0.001 RSI 52.3",
+    "[16:35 UTC] R_100: Position already open \u2192 skipping duplicate entry",
+    "[16:35 UTC] cryBTCUSD: Score 0/64 (NO_1H_ALIGN) | 15m BULLISH ADX 39.1 Eff 0.494 RSI 64.5"
   ],
   "agent_debates": [
     {
