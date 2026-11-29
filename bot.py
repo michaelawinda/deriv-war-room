@@ -40,6 +40,7 @@ MAX_CONSECUTIVE_LOSSES = 4
 COOLDOWN_MINUTES = 20
 MAX_HOLD_HOURS = 3.0
 MAX_TRADES_PER_DAY = 15
+MAX_OPEN_POSITIONS = 3
 MIN_EFFICIENCY = 0.32
 MIN_ADX = 16
 BASE_MIN_SCORE = 64
@@ -221,22 +222,25 @@ async def send_tg(session: aiohttp.ClientSession, text: str):
         print("Telegram skipped: missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID", flush=True)
         return
     url = f"https://telegram.org{TG_TOKEN}/sendMessage"
-    try:
-        async with session.post(
-            url,
-            json={
-                "chat_id": TG_CHAT_ID,
-                "text": text[:4090],
-                "disable_web_page_preview": True,
-            },
-            timeout=12,
-        ) as resp:
-            if resp.status != 200:
-                print(f"Telegram error {resp.status}: {await resp.text()}", flush=True)
-            else:
-                print("Telegram message sent successfully", flush=True)
-    except Exception as e:
-        print(f"Telegram exception: {e}", flush=True)
+    payload = {
+        "chat_id": TG_CHAT_ID,
+        "text": text[:4090],
+        "disable_web_page_preview": True,
+    }
+    for attempt in range(1, 3):
+        try:
+            async with session.post(
+                url,
+                json=payload,
+                timeout=aiohttp.ClientTimeout(total=15),
+            ) as resp:
+                if resp.status == 200:
+                    print("Telegram message sent successfully", flush=True)
+                    return
+                print(f"Telegram error {resp.status} (attempt {attempt}): {await resp.text()}", flush=True)
+        except Exception as e:
+            print(f"Telegram exception (attempt {attempt}, {type(e).__name__}): {repr(e)}", flush=True)
+        await asyncio.sleep(1.5)
 
 # ====================== HELPERS ======================
 def is_forex_session_good() -> bool:
@@ -481,8 +485,9 @@ async def run_cycle():
         return
 
     api = None
+    connector = aiohttp.TCPConnector(family=2)  # Force IPv4 for fast Telegram & Deriv connections
     try:
-        async with aiohttp.ClientSession() as session:
+        async with aiohttp.ClientSession(connector=connector) as session:
             api = DerivClient(session, DERIV_APP_ID)
             await api.connect()
 
@@ -533,12 +538,16 @@ async def run_cycle():
                 log(mem, "Max trades for today reached")
                 return
 
-            # Manage open positions + learning
+            # Manage ALL open positions + learning
             port = await api.portfolio({"portfolio": 1})
             opens = port.get("portfolio", {}).get("contracts", [])
-            if opens:
-                c = opens[0]
+            open_symbols = set()
+
+            for c in opens:
                 cid = str(c["contract_id"])
+                sym = mem.get("open_meta", {}).get(cid, {}).get("symbol") or c.get("symbol") or "unknown"
+                open_symbols.add(sym)
+
                 poc = await api.proposal_open_contract(
                     {"proposal_open_contract": 1, "contract_id": int(cid)}
                 )
@@ -547,25 +556,34 @@ async def run_cycle():
                 start = int(info.get("date_start", 0))
                 hours_open = (datetime.datetime.now(timezone.utc).timestamp() - start) / 3600
 
-                # Time exit
+                # Time exit per contract
                 if hours_open >= MAX_HOLD_HOURS:
                     await api.sell({"sell": int(cid), "price": 0})
-                    symbol = mem.get("open_meta", {}).get(cid, {}).get("symbol", "unknown")
-                    update_after_close(mem, symbol, profit)
-                    log(mem, f"Time exit after {hours_open:.1f}h | P&L ${profit:+.2f}")
+                    update_after_close(mem, sym, profit)
+                    open_symbols.discard(sym)
+                    log(mem, f"Time exit {sym} ({cid}) after {hours_open:.1f}h | P&L ${profit:+.2f}")
                     await send_tg(
                         session,
-                        f"⏰ Time exit\nHeld {hours_open:.1f}h\nP&L: ${profit:+.2f}",
+                        f"⏰ Time exit ({sym})\nHeld {hours_open:.1f}h\nP&L: ${profit:+.2f}",
                     )
-                    return
 
-                # If already closed by SL/TP the portfolio entry disappears on next cycle
-                # We handle closed trades via statement on next runs if needed
+            # Check capacity & balance before scanning for new trades
+            if len(open_symbols) >= MAX_OPEN_POSITIONS:
+                log(mem, f"Max concurrent positions open ({len(open_symbols)}/{MAX_OPEN_POSITIONS}) → holding")
+                return
+
+            if balance < MAX_STAKE * 2:
+                log(mem, f"Insufficient free balance (${balance:.2f}) for new positions")
+                return
 
             # Simple BTC dump filter only for crypto
             btc_dump = await is_btc_dumping(api)
 
             for symbol in SYMBOLS:
+                if symbol in open_symbols:
+                    log(mem, f"{symbol}: Position already open → skipping duplicate entry")
+                    continue
+
                 is_crypto = symbol.startswith("cry")
                 is_synthetic = symbol.startswith("R_")
 
