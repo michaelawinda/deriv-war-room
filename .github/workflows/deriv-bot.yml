@@ -2,7 +2,7 @@ name: Deriv War Room Bot
 
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '*/4 * * * *'   # every 4 minutes for more liveliness
   workflow_dispatch:
 
 permissions:
@@ -12,7 +12,6 @@ jobs:
   trade:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
