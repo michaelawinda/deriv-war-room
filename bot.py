@@ -220,14 +220,13 @@ async def send_tg(session: aiohttp.ClientSession, text: str):
     if not TG_TOKEN or not TG_CHAT_ID:
         print("Telegram skipped: missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID", flush=True)
         return
-    url = f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage"
+    url = f"https://telegram.org{TG_TOKEN}/sendMessage"
     try:
         async with session.post(
             url,
             json={
                 "chat_id": TG_CHAT_ID,
                 "text": text[:4090],
-                "parse_mode": "Markdown",
                 "disable_web_page_preview": True,
             },
             timeout=12,
