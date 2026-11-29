@@ -19,7 +19,9 @@
   "closed_trades": [],
   "recent_logs": [
     "[19:01 UTC] Connected | DOT92286262 | Balance $9998.11 | Stake $0.20",
-    "[19:01 UTC] R_50 Score 0/58 (NO_MTF_ALIGN) | 5m BULLISH ADX 17.4 Eff 0.109 RSI 57.7 | 15m BULLISH | 2h BEARISH"
+    "[19:01 UTC] R_50 Score 0/58 (NO_MTF_ALIGN) | 5m BULLISH ADX 17.4 Eff 0.109 RSI 57.7 | 15m BULLISH | 2h BEARISH",
+    "[19:05 UTC] Connected | DOT92286262 | Balance $9998.11 | Stake $0.20",
+    "[19:05 UTC] R_50 Score 0/58 (NO_MTF_ALIGN) | 5m BULLISH ADX 19.1 Eff 0.399 RSI 65.0 | 15m BULLISH | 2h BEARISH"
   ],
   "learned_rules": [
     "Only trade when 5m, 15m and 2h trends agree",
