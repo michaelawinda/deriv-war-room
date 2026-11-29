@@ -374,7 +374,7 @@ def compute_score(tf15: dict, tf1h: dict, tf4h: dict, mem: dict, symbol: str) ->
 async def gemini_call(session: aiohttp.ClientSession, system: str, user_data: dict, schema: dict) -> Optional[dict]:
     if not GEMINI_API_KEY:
         return None
-    models = [GEMINI_MODEL, "gemini-3.8-flash-lite", "gemini-2.5-flash-lite"]
+    url = f"https://googleapis.com{GEMINI_MODEL}:generateContent?key={GEMINI_API_KEY}"
     body = {
         "contents": [{"role": "user", "parts": [{"text": f"{system}\n\n{json.dumps(user_data, indent=2)}"}]}],
         "generationConfig": {
@@ -383,26 +383,25 @@ async def gemini_call(session: aiohttp.ClientSession, system: str, user_data: di
             "response_schema": schema,
         },
     }
-    for model in models:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={GEMINI_API_KEY}"
-        for attempt in range(2):
-            try:
-                async with session.post(url, json=body, timeout=22) as resp:
-                    if resp.status == 200:
-                        data = await resp.json()
-                        text = data["candidates"][0]["content"]["parts"][0]["text"]
-                        return json.loads(text)
-                    if resp.status in (429, 500, 503):
-                        print(f"Gemini {model} HTTP {resp.status}, retrying...", flush=True)
-                        await asyncio.sleep(2)
-                        continue
-                    print(f"Gemini {model} HTTP {resp.status}: {(await resp.text())[:160]}", flush=True)
-                    break
-            except Exception as e:
-                print(f"Gemini {model} exception: {e}", flush=True)
-                await asyncio.sleep(1)
+    req_timeout = aiohttp.ClientTimeout(total=45)
+    for attempt in range(3):
+        try:
+            async with session.post(url, json=body, timeout=req_timeout) as resp:
+                if resp.status == 200:
+                    data = await resp.json()
+                    text = data["candidates"]["content"]["parts"]["text"]
+                    return json.loads(text)
+                if resp.status in (429, 500, 503):
+                    print(f"Gemini HTTP {resp.status} (attempt {attempt + 1}/3), retrying...", flush=True)
+                    await asyncio.sleep(3 * (attempt + 1))
+                    continue
+                print(f"Gemini HTTP {resp.status}: {(await resp.text())[:200]}", flush=True)
+                return None
+        except Exception as e:
+            print(f"Gemini exception (attempt {attempt + 1}/3): {type(e).__name__} {e}", flush=True)
+            await asyncio.sleep(2)
     return None
-
+    
 def update_after_close(mem: dict, symbol: str, profit: float):
     """Simple learning: update stats and adapt min_score."""
     stats = mem["asset_stats"].setdefault(symbol, {"wins": 0, "losses": 0, "net": 0.0})
