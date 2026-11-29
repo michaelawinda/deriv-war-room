@@ -22,6 +22,7 @@ import pandas as pd
 DERIV_APP_ID = os.environ.get("DERIV_APP_ID", "")
 DERIV_TOKEN = os.environ.get("DERIV_DEMO_TOKEN") or os.environ.get("DERIV_TOKEN")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
+GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
 TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
 TG_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
 
@@ -372,45 +373,69 @@ def compute_score(tf15: dict, tf1h: dict, tf4h: dict, mem: dict, symbol: str) ->
     return min(100, max(0, score)), direction
 
 async def gemini_call(session: aiohttp.ClientSession, system: str, user_data: dict, schema: dict) -> Optional[dict]:
-    if not GEMINI_API_KEY:
-        return None
-    models = [GEMINI_MODEL, "gemma-3-27b-it"]
-    req_timeout = aiohttp.ClientTimeout(total=20)
-    for model in models:
+    # 1. Try Gemini first (fast 12s timeout)
+    if GEMINI_API_KEY:
         url = "".join([
             "https://",
             "generativelanguage.googleapis",
             ".com/v1beta/models/",
-            model,
+            GEMINI_MODEL,
             ":generateContent?key=",
             GEMINI_API_KEY,
         ])
-        gen_cfg: Dict[str, Any] = {"temperature": 0.15}
-        if model.startswith("gemini"):
-            gen_cfg["response_mime_type"] = "application/json"
-            gen_cfg["response_schema"] = schema
-            gen_cfg["thinkingConfig"] = {"thinkingBudget": 0}
         body = {
             "contents": [{"role": "user", "parts": [{"text": f"{system}\nRespond ONLY with valid JSON.\n\n{json.dumps(user_data, indent=2)}"}]}],
-            "generationConfig": gen_cfg,
+            "generationConfig": {
+                "temperature": 0.15,
+                "response_mime_type": "application/json",
+                "response_schema": schema,
+                "thinkingConfig": {"thinkingBudget": 0},
+            },
         }
-        for attempt in range(2):
-            try:
-                async with session.post(url, json=body, timeout=req_timeout) as resp:
-                    if resp.status == 200:
-                        data = await resp.json()
-                        raw = data["candidates"]["content"]["parts"]["text"].strip()
-                        raw = raw.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
-                        return json.loads(raw)
-                    if resp.status in (429, 500, 503):
-                        print(f"Gemini {model} HTTP {resp.status} (attempt {attempt + 1}/2), retrying...", flush=True)
-                        await asyncio.sleep(2)
-                        continue
-                    print(f"Gemini {model} HTTP {resp.status}: {(await resp.text())[:160]}", flush=True)
-                    break
-            except Exception as e:
-                print(f"Gemini {model} exception: {type(e).__name__} {e}", flush=True)
-                await asyncio.sleep(1)
+        try:
+            async with session.post(url, json=body, timeout=aiohttp.ClientTimeout(total=12)) as resp:
+                if resp.status == 200:
+                    data = await resp.json()
+                    raw = data["candidates"][0]["content"]["parts"][0]["text"].strip()
+                    return json.loads(raw)
+                print(f"Gemini HTTP {resp.status}, switching to Groq fallback...", flush=True)
+        except Exception as e:
+            print(f"Gemini {type(e).__name__}, switching to Groq fallback...", flush=True)
+
+    # 2. Instant fallback to Groq (openai/gpt-oss-120b)
+    if GROQ_API_KEY:
+        groq_url = "".join(["https://", "api.groq", ".com/openai/v1/chat/completions"])
+        required_keys = list(schema.get("properties", {}).keys())
+        groq_body = {
+            "model": "openai/gpt-oss-120b",
+            "temperature": 0.15,
+            "response_format": {"type": "json_object"},
+            "messages": [
+                {
+                    "role": "system",
+                    "content": f"{system} Output strict JSON with keys: {required_keys}."
+                },
+                {
+                    "role": "user",
+                    "content": json.dumps(user_data, indent=2)
+                }
+            ]
+        }
+        try:
+            async with session.post(
+                groq_url,
+                headers={"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"},
+                json=groq_body,
+                timeout=aiohttp.ClientTimeout(total=15)
+            ) as resp:
+                if resp.status == 200:
+                    data = await resp.json()
+                    raw = data["choices"][0]["message"]["content"].strip()
+                    return json.loads(raw)
+                print(f"Groq HTTP {resp.status}: {(await resp.text())[:160]}", flush=True)
+        except Exception as e:
+            print(f"Groq exception: {type(e).__name__} {e}", flush=True)
+
     return None
     
 def update_after_close(mem: dict, symbol: str, profit: float):
