@@ -55,7 +55,11 @@
     "[12:10 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
     "[12:10 UTC] R_75: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 23.2 Eff 0.209 RSI 45.1",
     "[12:10 UTC] R_100: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 18.3 Eff 0.07 RSI 40.1",
-    "[12:10 UTC] cryBTCUSD: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 35.9 Eff 0.282 RSI 58.7"
+    "[12:10 UTC] cryBTCUSD: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 35.9 Eff 0.282 RSI 58.7",
+    "[12:15 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
+    "[12:15 UTC] R_75: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 22.7 Eff 0.126 RSI 47.6",
+    "[12:15 UTC] R_100: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 18.8 Eff 0.058 RSI 37.0",
+    "[12:15 UTC] cryBTCUSD: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 33.8 Eff 0.252 RSI 53.6"
   ],
   "agent_debates": [],
   "closed_trades": []
