@@ -42,7 +42,7 @@ MAX_TRADES_PER_DAY = 15
 MIN_EFFICIENCY = 0.32
 MIN_ADX = 16
 BASE_MIN_SCORE = 64
-GEMINI_MODEL = "gemini-2.5-flash"
+GEMINI_MODEL = "gemini-3.8-flash"
 
 # ====================== NEW DERIV CLIENT (api.derivws.com + OTP) ======================
 class DerivClient:
