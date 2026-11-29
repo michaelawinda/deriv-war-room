@@ -374,39 +374,43 @@ def compute_score(tf15: dict, tf1h: dict, tf4h: dict, mem: dict, symbol: str) ->
 async def gemini_call(session: aiohttp.ClientSession, system: str, user_data: dict, schema: dict) -> Optional[dict]:
     if not GEMINI_API_KEY:
         return None
-    url = "".join([
-        "https://",
-        "generativelanguage.googleapis",
-        ".com/v1beta/models/",
-        GEMINI_MODEL,
-        ":generateContent?key=",
-        GEMINI_API_KEY,
-    ])
-    body = {
-        "contents": [{"role": "user", "parts": [{"text": f"{system}\n\n{json.dumps(user_data, indent=2)}"}]}],
-        "generationConfig": {
-            "temperature": 0.15,
-            "response_mime_type": "application/json",
-            "response_schema": schema,
-        },
-    }
-    req_timeout = aiohttp.ClientTimeout(total=45)
-    for attempt in range(3):
-        try:
-            async with session.post(url, json=body, timeout=req_timeout) as resp:
-                if resp.status == 200:
-                    data = await resp.json()
-                    text = data["candidates"][0]["content"]["parts"][0]["text"]
-                    return json.loads(text)
-                if resp.status in (429, 500, 503):
-                    print(f"Gemini HTTP {resp.status} (attempt {attempt + 1}/3), retrying...", flush=True)
-                    await asyncio.sleep(3 * (attempt + 1))
-                    continue
-                print(f"Gemini HTTP {resp.status}: {(await resp.text())[:200]}", flush=True)
-                return None
-        except Exception as e:
-            print(f"Gemini exception (attempt {attempt + 1}/3): {type(e).__name__} {e}", flush=True)
-            await asyncio.sleep(2)
+    models = [GEMINI_MODEL, "gemma-3-27b-it"]
+    req_timeout = aiohttp.ClientTimeout(total=20)
+    for model in models:
+        url = "".join([
+            "https://",
+            "generativelanguage.googleapis",
+            ".com/v1beta/models/",
+            model,
+            ":generateContent?key=",
+            GEMINI_API_KEY,
+        ])
+        gen_cfg: Dict[str, Any] = {"temperature": 0.15}
+        if model.startswith("gemini"):
+            gen_cfg["response_mime_type"] = "application/json"
+            gen_cfg["response_schema"] = schema
+            gen_cfg["thinkingConfig"] = {"thinkingBudget": 0}
+        body = {
+            "contents": [{"role": "user", "parts": [{"text": f"{system}\nRespond ONLY with valid JSON.\n\n{json.dumps(user_data, indent=2)}"}]}],
+            "generationConfig": gen_cfg,
+        }
+        for attempt in range(2):
+            try:
+                async with session.post(url, json=body, timeout=req_timeout) as resp:
+                    if resp.status == 200:
+                        data = await resp.json()
+                        raw = data["candidates"]["content"]["parts"]["text"].strip()
+                        raw = raw.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+                        return json.loads(raw)
+                    if resp.status in (429, 500, 503):
+                        print(f"Gemini {model} HTTP {resp.status} (attempt {attempt + 1}/2), retrying...", flush=True)
+                        await asyncio.sleep(2)
+                        continue
+                    print(f"Gemini {model} HTTP {resp.status}: {(await resp.text())[:160]}", flush=True)
+                    break
+            except Exception as e:
+                print(f"Gemini {model} exception: {type(e).__name__} {e}", flush=True)
+                await asyncio.sleep(1)
     return None
     
 def update_after_close(mem: dict, symbol: str, profit: float):
