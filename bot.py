@@ -642,7 +642,7 @@ async def run_cycle():
                     schema1,
                 )
                 if not call1 or call1.get("direction") not in ("MULTUP", "MULTDOWN"):
-                    reason = call1.get("thesis", "API/None response") if call1 else "Gemini returned None (check GEMINI_API_KEY)"
+                    reason = call1.get("thesis", "API/None response") if call1 else "API returned None (check GROQ_API_KEY / GEMINI_API_KEY)"
                     log(mem, f"{symbol} Quant Analyst chose HOLD: {reason[:120]}")
                     continue
 
@@ -669,7 +669,7 @@ async def run_cycle():
                     schema2,
                 )
                 conf = call2.get("confidence", 0) if call2 else 0
-                if isinstance(conf, float) and 0 < conf <= 1.0:
+                if isinstance(conf, (int, float)) and 0 < conf <= 1:
                     conf = int(conf * 100)
 
                 if not call2 or not call2.get("approve") or conf < 66:
