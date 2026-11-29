@@ -1,218 +1,26 @@
 {
   "processed_contracts": [],
-  "open_meta": {
-    "22231083959": {
-      "symbol": "R_100",
-      "direction": "MULTDOWN"
-    },
-    "22231509319": {
-      "symbol": "R_100",
-      "direction": "MULTDOWN"
-    },
-    "22231942939": {
-      "symbol": "R_100",
-      "direction": "MULTDOWN"
-    },
-    "22232363279": {
-      "symbol": "R_100",
-      "direction": "MULTDOWN"
-    },
-    "22241283859": {
-      "symbol": "R_100",
-      "direction": "MULTDOWN"
-    }
-  },
+  "open_meta": {},
   "last_loss_utc": null,
   "consecutive_losses": 0,
-  "daily_trades": {
-    "2026-11-29": 5
-  },
-  "min_score": 64,
+  "consecutive_wins": 0,
+  "daily_trades": {},
+  "min_score": 58,
+  "current_stake": 0.20,
+  "starting_balance": null,
+  "peak_balance": null,
+  "milestones_hit": [],
   "asset_stats": {
-    "R_75": {
-      "wins": 0,
-      "losses": 0,
-      "net": 0.0
-    },
-    "R_100": {
-      "wins": 0,
-      "losses": 0,
-      "net": 0.0
-    },
-    "cryBTCUSD": {
-      "wins": 0,
-      "losses": 0,
-      "net": 0.0
-    }
+    "wins": 0,
+    "losses": 0,
+    "net": 0.0,
+    "last_directions": []
   },
+  "closed_trades": [],
+  "recent_logs": [],
   "learned_rules": [
-    "Prefer symbols with positive recent expectancy",
-    "Raise min_score after losses, lower after wins",
-    "Avoid trading against strong short-term momentum"
-  ],
-  "recent_logs": [
-    "[17:15 UTC] R_100: Position already open \u2192 skipping duplicate entry",
-    "[17:15 UTC] cryBTCUSD: Score 0/64 (NO_1H_ALIGN) | 15m BULLISH ADX 41.6 Eff 0.318 RSI 64.7",
-    "[17:20 UTC] Connected to DEMO account DOT92286262 | Balance: $9996.91",
-    "[17:20 UTC] R_75: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 19.1 Eff 0.253 RSI 51.4",
-    "[17:20 UTC] R_100: Position already open \u2192 skipping duplicate entry",
-    "[17:20 UTC] cryBTCUSD: Score 0/64 (NO_1H_ALIGN) | 15m BULLISH ADX 40.7 Eff 0.175 RSI 58.8",
-    "[17:25 UTC] Connected to DEMO account DOT92286262 | Balance: $9996.91",
-    "[17:25 UTC] R_75: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 19.1 Eff 0.306 RSI 48.8",
-    "[17:25 UTC] R_100: Position already open \u2192 skipping duplicate entry",
-    "[17:25 UTC] cryBTCUSD: Score 0/64 (NO_1H_ALIGN) | 15m BULLISH ADX 40.2 Eff 0.112 RSI 56.2",
-    "[17:30 UTC] Connected to DEMO account DOT92286262 | Balance: $9996.91",
-    "[17:30 UTC] R_75: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 18.2 Eff 0.153 RSI 52.0",
-    "[17:30 UTC] R_100: Position already open \u2192 skipping duplicate entry",
-    "[17:30 UTC] cryBTCUSD: Score 0/64 (NO_1H_ALIGN) | 15m BULLISH ADX 39.2 Eff 0.225 RSI 58.1",
-    "[17:35 UTC] Connected to DEMO account DOT92286262 | Balance: $9996.91",
-    "[17:35 UTC] R_75: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 18.2 Eff 0.145 RSI 52.5",
-    "[17:35 UTC] R_100: Position already open \u2192 skipping duplicate entry",
-    "[17:35 UTC] cryBTCUSD: Score 0/64 (NO_1H_ALIGN) | 15m BULLISH ADX 39.2 Eff 0.23 RSI 58.3",
-    "[17:40 UTC] Connected to DEMO account DOT92286262 | Balance: $9996.91",
-    "[17:40 UTC] R_75: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 18.2 Eff 0.064 RSI 55.9",
-    "[17:40 UTC] R_100: Position already open \u2192 skipping duplicate entry",
-    "[17:40 UTC] cryBTCUSD: Score 0/64 (NO_1H_ALIGN) | 15m BULLISH ADX 39.2 Eff 0.243 RSI 58.9",
-    "[17:45 UTC] Connected to DEMO account DOT92286262 | Balance: $9996.91",
-    "[17:45 UTC] R_75: Score 0/64 (MIXED) | 15m MIXED ADX 17.8 Eff 0.047 RSI 53.4",
-    "[17:45 UTC] R_100: Position already open \u2192 skipping duplicate entry",
-    "[17:45 UTC] cryBTCUSD: Score 0/64 (NO_1H_ALIGN) | 15m BULLISH ADX 38.3 Eff 0.184 RSI 57.7",
-    "[17:50 UTC] Connected to DEMO account DOT92286262 | Balance: $9996.91",
-    "[17:50 UTC] R_75: Score 0/64 (MIXED) | 15m MIXED ADX 18.2 Eff 0.098 RSI 55.8",
-    "[17:50 UTC] R_100: Position already open \u2192 skipping duplicate entry",
-    "[17:50 UTC] cryBTCUSD: Score 0/64 (NO_1H_ALIGN) | 15m BULLISH ADX 38.3 Eff 0.213 RSI 59.0",
-    "[17:55 UTC] Connected to DEMO account DOT92286262 | Balance: $9996.91",
-    "[17:55 UTC] R_75: Score 0/64 (MIXED) | 15m MIXED ADX 18.4 Eff 0.11 RSI 56.4",
-    "[17:55 UTC] R_100: Position already open \u2192 skipping duplicate entry",
-    "[17:55 UTC] cryBTCUSD: Score 0/64 (NO_1H_ALIGN) | 15m BULLISH ADX 38.6 Eff 0.267 RSI 61.5",
-    "[18:00 UTC] Connected to DEMO account DOT92286262 | Balance: $9998.11",
-    "[18:00 UTC] R_75: Score 0/64 (MIXED) | 15m MIXED ADX 18.4 Eff 0.308 RSI 57.4",
-    "[18:00 UTC] R_100: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 42.2 Eff 0.045 RSI 49.4",
-    "[18:00 UTC] cryBTCUSD: Score 0/64 (NO_1H_ALIGN) | 15m BULLISH ADX 38.2 Eff 0.051 RSI 61.4",
-    "[18:05 UTC] Connected to DEMO account DOT92286262 | Balance: $9998.11",
-    "[18:05 UTC] R_75: Score 0/64 (MIXED) | 15m MIXED ADX 18.4 Eff 0.36 RSI 59.3",
-    "[18:05 UTC] R_100: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 42.2 Eff 0.071 RSI 44.1",
-    "[18:05 UTC] cryBTCUSD: Score 0/64 (NO_1H_ALIGN) | 15m BULLISH ADX 38.2 Eff 0.037 RSI 60.8",
-    "[18:10 UTC] Connected to DEMO account DOT92286262 | Balance: $9998.11",
-    "[18:10 UTC] R_75: Score 0/64 (MIXED) | 15m MIXED ADX 18.2 Eff 0.206 RSI 53.6",
-    "[18:10 UTC] R_100: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 42.2 Eff 0.051 RSI 45.1",
-    "[18:10 UTC] cryBTCUSD: Score 0/64 (NO_1H_ALIGN) | 15m BULLISH ADX 38.2 Eff 0.064 RSI 62.0",
-    "[18:15 UTC] Connected to DEMO account DOT92286262 | Balance: $9998.11",
-    "[18:15 UTC] R_75: Score 0/64 (MIXED) | 15m MIXED ADX 17.7 Eff 0.423 RSI 61.3",
-    "[18:15 UTC] R_100: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 39.8 Eff 0.145 RSI 45.3",
-    "[18:15 UTC] cryBTCUSD: Score 0/64 (NO_1H_ALIGN) | 15m BULLISH ADX 38.6 Eff 0.222 RSI 65.4",
-    "[18:17 UTC] Connected to DEMO account DOT92286262 | Balance: $9998.11",
-    "[18:17 UTC] R_75: Score 0/64 (MIXED) | 15m MIXED ADX 18.1 Eff 0.447 RSI 62.6",
-    "[18:17 UTC] R_100: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 39.8 Eff 0.106 RSI 47.1",
-    "[18:17 UTC] cryBTCUSD: Score 74/64 (BULLISH) | 15m BULLISH ADX 39.7 Eff 0.431 RSI 73.2",
-    "[18:17 UTC] cryBTCUSD quant pass \u2192 Score 74 | BULLISH",
-    "[18:17 UTC] ERROR: Deriv error: Multiplier is not in acceptable range. Accepts 100,200,300,500,800.",
-    "[18:20 UTC] Connected to DEMO account DOT92286262 | Balance: $9998.11",
-    "[18:20 UTC] R_75: Score 0/64 (MIXED) | 15m MIXED ADX 18.3 Eff 0.467 RSI 63.8",
-    "[18:20 UTC] R_100: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 39.7 Eff 0.053 RSI 49.5",
-    "[18:20 UTC] cryBTCUSD: Score 69/64 (BULLISH) | 15m BULLISH ADX 39.7 Eff 0.338 RSI 69.6",
-    "[18:20 UTC] cryBTCUSD quant pass \u2192 Score 69 | BULLISH",
-    "[18:20 UTC] ERROR: Deriv error: Multiplier is not in acceptable range. Accepts 100,200,300,500,800.",
-    "[18:25 UTC] Connected to DEMO account DOT92286262 | Balance: $9998.11",
-    "[18:25 UTC] R_75: Score 0/64 (MIXED) | 15m MIXED ADX 18.5 Eff 0.482 RSI 64.7",
-    "[18:25 UTC] R_100: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 39.2 Eff 0.014 RSI 52.5",
-    "[18:25 UTC] cryBTCUSD: Score 69/64 (BULLISH) | 15m BULLISH ADX 39.7 Eff 0.322 RSI 69.0",
-    "[18:25 UTC] cryBTCUSD quant pass \u2192 Score 69 | BULLISH",
-    "[18:25 UTC] ERROR: Deriv error: Multiplier is not in acceptable range. Accepts 100,200,300,500,800.",
-    "[18:30 UTC] Connected to DEMO account DOT92286262 | Balance: $9998.11",
-    "[18:30 UTC] R_75: Score 0/64 (MIXED) | 15m MIXED ADX 21.5 Eff 0.566 RSI 58.7",
-    "[18:30 UTC] R_100: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 36.5 Eff 0.051 RSI 50.4",
-    "[18:30 UTC] cryBTCUSD: Score 80/64 (BULLISH) | 15m BULLISH ADX 41.8 Eff 0.536 RSI 75.4",
-    "[18:30 UTC] cryBTCUSD quant pass \u2192 Score 80 | BULLISH",
-    "[18:30 UTC] ERROR: Deriv error: Multiplier is not in acceptable range. Accepts 100,200,300,500,800.",
-    "[18:35 UTC] Connected to DEMO account DOT92286262 | Balance: $9998.11",
-    "[18:35 UTC] R_75: Score 0/64 (MIXED) | 15m MIXED ADX 21.5 Eff 0.514 RSI 57.0",
-    "[18:35 UTC] R_100: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 36.5 Eff 0.065 RSI 51.0",
-    "[18:35 UTC] cryBTCUSD: Score 74/64 (BULLISH) | 15m BULLISH ADX 41.8 Eff 0.395 RSI 69.2",
-    "[18:35 UTC] cryBTCUSD quant pass \u2192 Score 74 | BULLISH",
-    "[18:35 UTC] ERROR: Deriv error: Multiplier is not in acceptable range. Accepts 100,200,300,500,800."
-  ],
-  "agent_debates": [
-    {
-      "time": "2026-11-29T13:40:24.428314+00:00",
-      "symbol": "R_100",
-      "score": 92,
-      "direction": "MULTDOWN",
-      "quant": {
-        "direction": "MULTDOWN",
-        "thesis": "Both 15\u2011minute and 1\u2011hour timeframes show a BEARISH trend with low RSI (30.2/40.2) and modest ADX, while the overall score is strong (92). The alignment suggests further downside pressure, so a MULTDOWN is recommended.",
-        "invalidation": "If price breaks above the 15\u2011minute high (~363.0) or RSI on either timeframe rises above 50, the bearish regime would be invalidated."
-      },
-      "risk": {
-        "approve": true,
-        "confidence": 88,
-        "reason": "Score 92 exceeds the 64 threshold, bearish trend confirmed on multiple timeframes with low RSI and modest ADX, and no rule violations. Risk appears reasonable for a small aggressive account, so the setup is approved."
-      }
-    },
-    {
-      "time": "2026-11-29T13:45:29.575564+00:00",
-      "symbol": "R_100",
-      "score": 92,
-      "direction": "MULTDOWN",
-      "quant": {
-        "direction": "MULTDOWN",
-        "thesis": "Score is strong (92) and both 15\u2011minute and 1\u2011hour timeframes show a bearish trend. ADX on 15m (29.1) confirms a developing trend, while RSI is below 40 on both frames, indicating oversold conditions that support further downside. Efficiency is low, suggesting limited price movement left before a reversal. All signals align, making a short\u2011bias appropriate.",
-        "invalidation": "If price breaks above the current 361.83 level and holds above the 15\u2011minute swing high, or if RSI on either 15m or 1h rises above 50, the bearish bias is invalidated."
-      },
-      "risk": {
-        "approve": true,
-        "confidence": 90,
-        "reason": "Score 92 exceeds the 64 threshold and all technical indicators (ADX 29.1, RSI <40 on 15m and 1h) confirm a strong short\u2011term bearish momentum that matches the analyst's MULTDOWN thesis. No rule violations are present, risk appears reasonable, and the setup aligns with the account\u2019s aggressive bias. Approval granted."
-      }
-    },
-    {
-      "time": "2026-11-29T13:50:25.166719+00:00",
-      "symbol": "R_100",
-      "score": 92,
-      "direction": "MULTDOWN",
-      "quant": {
-        "direction": "MULTDOWN",
-        "thesis": "Both 15\u2011minute and 1\u2011hour timeframes show a BEARISH trend, RSI is sub\u201140, ADX indicates moderate strength, efficiency is low and the overall score is 92 \u2013 a strong signal for a down move.",
-        "invalidation": "Invalid if price closes above 365.00 or RSI on the 15\u2011minute chart rises above 45."
-      },
-      "risk": {
-        "approve": true,
-        "confidence": 88,
-        "reason": "Score 92 exceeds the 64 threshold, bearish trend confirmed on multiple timeframes, and the setup respects short\u2011term momentum. Risk controls (invalidating above 365 or RSI >45) are clear, and no recent losses penalize the trade. Hence a strong, low\u2011risk down position is approved."
-      }
-    },
-    {
-      "time": "2026-11-29T13:55:26.511681+00:00",
-      "symbol": "R_100",
-      "score": 92,
-      "direction": "MULTDOWN",
-      "quant": {
-        "direction": "MULTDOWN",
-        "thesis": "Both 15\u2011min and 1\u2011hour timeframes show a bearish trend with ADX above 20, efficiency >0.2 and RSI in the low\u2011mid 30s, supporting a continuation of the down move. Score 92 indicates strong conviction.",
-        "invalidation": "If price breaks above 365.0 (the recent swing high) or RSI rises above 50 on either timeframe, the bearish bias is invalidated."
-      },
-      "risk": {
-        "approve": true,
-        "confidence": 88,
-        "reason": "Score 92 far exceeds the 64 threshold, bearish bias is well\u2011supported by multi\u2011timeframe ADX, efficiency and RSI, and the invalidation rules give a clear stop. No recent loss streak and the setup aligns with the account\u2019s aggressive but risk\u2011aware approach, so it is approved with high confidence."
-      }
-    },
-    {
-      "time": "2026-11-29T15:35:26.686739+00:00",
-      "symbol": "R_100",
-      "score": 86,
-      "direction": "MULTDOWN",
-      "quant": {
-        "direction": "MULTDOWN",
-        "thesis": "Both 15\u2011minute and 1\u2011hour timeframes show a bearish trend (trend=BEARISH) with ADX values (36.0 and 22.9) confirming momentum. RSI is low on both frames (29.8/34.8) indicating oversold conditions, and the overall score is strong at 86. Regime is acceptable, so a short bias is recommended.",
-        "invalidation": "If price breaks above the recent swing high (~360) or RSI on either timeframe rises above 50 and the trend flips to BULLISH, the signal is invalidated."
-      },
-      "risk": {
-        "approve": true,
-        "confidence": 85,
-        "reason": "Score 86 exceeds the 64 threshold and the analysis shows a clear bearish trend with supporting ADX and RSI signals. No rule violations are evident, and the account has no recent losses, so the risk is acceptable for a short position."
-      }
-    }
-  ],
-  "closed_trades": []
+    "Only trade when 5m, 15m and 2h trends agree",
+    "Never increase stake after a loss",
+    "Prefer clean trend + reasonable ADX over extreme RSI"
+  ]
 }
