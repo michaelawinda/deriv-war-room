@@ -374,7 +374,14 @@ def compute_score(tf15: dict, tf1h: dict, tf4h: dict, mem: dict, symbol: str) ->
 async def gemini_call(session: aiohttp.ClientSession, system: str, user_data: dict, schema: dict) -> Optional[dict]:
     if not GEMINI_API_KEY:
         return None
-    url = f"https://googleapis.com{GEMINI_MODEL}:generateContent?key={GEMINI_API_KEY}"
+    url = "".join([
+        "https://",
+        "generativelanguage.googleapis",
+        ".com/v1beta/models/",
+        GEMINI_MODEL,
+        ":generateContent?key=",
+        GEMINI_API_KEY,
+    ])
     body = {
         "contents": [{"role": "user", "parts": [{"text": f"{system}\n\n{json.dumps(user_data, indent=2)}"}]}],
         "generationConfig": {
@@ -389,7 +396,7 @@ async def gemini_call(session: aiohttp.ClientSession, system: str, user_data: di
             async with session.post(url, json=body, timeout=req_timeout) as resp:
                 if resp.status == 200:
                     data = await resp.json()
-                    text = data["candidates"]["content"]["parts"]["text"]
+                    text = data["candidates"][0]["content"]["parts"][0]["text"]
                     return json.loads(text)
                 if resp.status in (429, 500, 503):
                     print(f"Gemini HTTP {resp.status} (attempt {attempt + 1}/3), retrying...", flush=True)
