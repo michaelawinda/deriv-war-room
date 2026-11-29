@@ -27,7 +27,12 @@
     "Raise min_score after losses, lower after wins",
     "Avoid trading against strong short-term momentum"
   ],
-  "recent_logs": [],
+  "recent_logs": [
+    "[11:40 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
+    "[11:40 UTC] R_75: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 23.9 Eff 0.153 RSI 50.6",
+    "[11:40 UTC] R_100: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 17.2 Eff 0.269 RSI 41.9",
+    "[11:40 UTC] cryBTCUSD: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 40.3 Eff 0.117 RSI 56.2"
+  ],
   "agent_debates": [],
   "closed_trades": []
 }
