@@ -28,14 +28,6 @@
     "Avoid trading against strong short-term momentum"
   ],
   "recent_logs": [
-    "[10:20 UTC] cryBTCUSD quant pass \u2192 Score 92 | BEARISH",
-    "[10:20 UTC] cryBTCUSD Quant Analyst chose HOLD: Gemini returned None (check GEMINI_API_KEY)",
-    "[10:25 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
-    "[10:25 UTC] R_75: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 25.4 Eff 0.224 RSI 37.0",
-    "[10:25 UTC] R_100: Score 0/64 (NO_1H_ALIGN) | 15m BEARISH ADX 19.8 Eff 0.091 RSI 51.6",
-    "[10:25 UTC] cryBTCUSD: Score 92/64 (BEARISH) | 15m BEARISH ADX 41.8 Eff 0.725 RSI 21.2",
-    "[10:25 UTC] cryBTCUSD quant pass \u2192 Score 92 | BEARISH",
-    "[10:25 UTC] cryBTCUSD Quant Analyst chose HOLD: Gemini returned None (check GEMINI_API_KEY)",
     "[10:30 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
     "[10:30 UTC] R_75: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 26.0 Eff 0.128 RSI 42.2",
     "[10:30 UTC] R_100: Score 0/64 (NO_1H_ALIGN) | 15m BEARISH ADX 18.4 Eff 0.05 RSI 48.6",
@@ -107,7 +99,15 @@
     "[11:20 UTC] R_100: Score 0/64 (NO_1H_ALIGN) | 15m BEARISH ADX 16.7 Eff 0.292 RSI 44.3",
     "[11:20 UTC] cryBTCUSD: Score 96/64 (BEARISH) | 15m BEARISH ADX 42.9 Eff 0.383 RSI 43.5",
     "[11:20 UTC] cryBTCUSD quant pass \u2192 Score 96 | BEARISH",
-    "[11:20 UTC] cryBTCUSD vetoed by Risk Officer (conf 0.92)"
+    "[11:20 UTC] cryBTCUSD vetoed by Risk Officer (conf 0.92)",
+    "[11:25 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
+    "[11:25 UTC] R_75: Score 88/64 (BEARISH) | 15m BEARISH ADX 25.0 Eff 0.473 RSI 44.7",
+    "[11:25 UTC] R_75 quant pass \u2192 Score 88 | BEARISH",
+    "[11:25 UTC] R_75 vetoed by Risk Officer (conf 0.88)",
+    "[11:25 UTC] R_100: Score 0/64 (NO_1H_ALIGN) | 15m BEARISH ADX 16.7 Eff 0.297 RSI 43.9",
+    "[11:25 UTC] cryBTCUSD: Score 96/64 (BEARISH) | 15m BEARISH ADX 42.9 Eff 0.416 RSI 41.9",
+    "[11:25 UTC] cryBTCUSD quant pass \u2192 Score 96 | BEARISH",
+    "[11:25 UTC] cryBTCUSD vetoed by Risk Officer (conf 0.92)"
   ],
   "agent_debates": [],
   "closed_trades": []
