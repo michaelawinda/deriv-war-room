@@ -32,7 +32,13 @@
     "[09:39 UTC] R_75: Score 78/88 (BEARISH) | 15m BEARISH ADX 20.5 Eff 0.382 RSI 36.9",
     "[09:39 UTC] R_100: Score 0/88 (NO_1H_ALIGN) | 15m BEARISH ADX 21.7 Eff 0.074 RSI 50.3",
     "[09:39 UTC] cryBTCUSD: Score 92/88 (BEARISH) | 15m BEARISH ADX 36.5 Eff 0.696 RSI 23.1",
-    "[09:39 UTC] cryBTCUSD quant pass → Score 92 | BEARISH"
+    "[09:39 UTC] cryBTCUSD quant pass \u2192 Score 92 | BEARISH",
+    "[09:47 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
+    "[09:47 UTC] R_75: Score 83/64 (BEARISH) | 15m BEARISH ADX 21.3 Eff 0.326 RSI 38.8",
+    "[09:47 UTC] R_75 quant pass \u2192 Score 83 | BEARISH",
+    "[09:47 UTC] R_100: Score 0/64 (NO_1H_ALIGN) | 15m BEARISH ADX 20.3 Eff 0.146 RSI 48.6",
+    "[09:47 UTC] cryBTCUSD: Score 92/64 (BEARISH) | 15m BEARISH ADX 38.1 Eff 0.766 RSI 20.7",
+    "[09:47 UTC] cryBTCUSD quant pass \u2192 Score 92 | BEARISH"
   ],
   "agent_debates": [],
   "closed_trades": []
