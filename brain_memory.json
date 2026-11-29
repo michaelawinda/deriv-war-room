@@ -51,10 +51,6 @@
     "Avoid trading against strong short-term momentum"
   ],
   "recent_logs": [
-    "[15:05 UTC] R_75: Score 83/64 (BEARISH) | 15m BEARISH ADX 22.1 Eff 0.321 RSI 38.6",
-    "[15:05 UTC] R_75 quant pass \u2192 Score 83 | BEARISH",
-    "[15:05 UTC] ERROR: Deriv error: Multiplier is not in acceptable range. Accepts 50,100,200,300,500.",
-    "[15:10 UTC] Connected to DEMO account DOT92286262 | Balance: $9995.64",
     "[15:10 UTC] R_75: Score 83/64 (BEARISH) | 15m BEARISH ADX 22.1 Eff 0.322 RSI 38.6",
     "[15:10 UTC] R_75 quant pass \u2192 Score 83 | BEARISH",
     "[15:10 UTC] ERROR: Deriv error: Multiplier is not in acceptable range. Accepts 50,100,200,300,500.",
@@ -130,7 +126,11 @@
     "[16:40 UTC] Connected to DEMO account DOT92286262 | Balance: $9996.91",
     "[16:40 UTC] R_75: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 20.8 Eff 0.014 RSI 51.7",
     "[16:40 UTC] R_100: Position already open \u2192 skipping duplicate entry",
-    "[16:40 UTC] cryBTCUSD: Score 0/64 (NO_1H_ALIGN) | 15m BULLISH ADX 39.1 Eff 0.491 RSI 64.3"
+    "[16:40 UTC] cryBTCUSD: Score 0/64 (NO_1H_ALIGN) | 15m BULLISH ADX 39.1 Eff 0.491 RSI 64.3",
+    "[16:45 UTC] Connected to DEMO account DOT92286262 | Balance: $9996.91",
+    "[16:45 UTC] R_75: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 20.7 Eff 0.027 RSI 50.1",
+    "[16:45 UTC] R_100: Position already open \u2192 skipping duplicate entry",
+    "[16:45 UTC] cryBTCUSD: Score 0/64 (NO_1H_ALIGN) | 15m BULLISH ADX 39.6 Eff 0.144 RSI 63.4"
   ],
   "agent_debates": [
     {
