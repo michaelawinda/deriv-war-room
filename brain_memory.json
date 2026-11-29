@@ -102,7 +102,12 @@
     "[13:05 UTC] R_75: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 24.7 Eff 0.093 RSI 40.7",
     "[13:05 UTC] R_100: Score 83/64 (BEARISH) | 15m BEARISH ADX 22.3 Eff 0.351 RSI 39.0",
     "[13:05 UTC] R_100 quant pass \u2192 Score 83 | BEARISH",
-    "[13:05 UTC] ERROR: Deriv error: Input validation failed: symbol, underlying_symbol"
+    "[13:05 UTC] ERROR: Deriv error: Input validation failed: symbol, underlying_symbol",
+    "[13:10 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
+    "[13:10 UTC] R_75: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 24.8 Eff 0.004 RSI 45.0",
+    "[13:10 UTC] R_100: Score 78/64 (BEARISH) | 15m BEARISH ADX 22.3 Eff 0.381 RSI 37.4",
+    "[13:10 UTC] R_100 quant pass \u2192 Score 78 | BEARISH",
+    "[13:10 UTC] ERROR: Deriv error: Input validation failed: symbol, underlying_symbol"
   ],
   "agent_debates": [],
   "closed_trades": []
