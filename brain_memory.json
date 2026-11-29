@@ -28,11 +28,6 @@
     "Avoid trading against strong short-term momentum"
   ],
   "recent_logs": [
-    "[11:45 UTC] R_75: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 22.8 Eff 0.132 RSI 52.2",
-    "[11:45 UTC] R_100: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 17.3 Eff 0.024 RSI 41.5",
-    "[11:45 UTC] cryBTCUSD: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 37.7 Eff 0.173 RSI 53.4",
-    "[11:50 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
-    "[11:50 UTC] R_75: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 22.9 Eff 0.186 RSI 49.0",
     "[11:50 UTC] R_100: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 17.4 Eff 0.028 RSI 41.4",
     "[11:50 UTC] cryBTCUSD: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 37.7 Eff 0.199 RSI 54.8",
     "[11:55 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
@@ -107,7 +102,12 @@
     "[13:15 UTC] R_75: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 25.0 Eff 0.053 RSI 45.6",
     "[13:15 UTC] R_100: Score 84/64 (BEARISH) | 15m BEARISH ADX 24.2 Eff 0.715 RSI 33.6",
     "[13:15 UTC] R_100 quant pass \u2192 Score 84 | BEARISH",
-    "[13:15 UTC] ERROR: Deriv error: Input validation failed: symbol, underlying_symbol"
+    "[13:15 UTC] ERROR: Deriv error: Input validation failed: symbol, underlying_symbol",
+    "[13:20 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
+    "[13:20 UTC] R_75: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 25.0 Eff 0.068 RSI 46.4",
+    "[13:20 UTC] R_100: Score 84/64 (BEARISH) | 15m BEARISH ADX 24.3 Eff 0.724 RSI 32.7",
+    "[13:20 UTC] R_100 quant pass \u2192 Score 84 | BEARISH",
+    "[13:20 UTC] ERROR: Deriv error: Input validation failed: symbol, underlying_symbol"
   ],
   "agent_debates": [],
   "closed_trades": []
