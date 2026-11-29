@@ -41,7 +41,11 @@
     "[21:36 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
     "[21:36 UTC] Today's realized P&L from contracts: $+0.00 (limit $-250.00)",
     "[21:36 UTC] cryBTCUSD: Score 0/88 (WEAK_REGIME) | 15m BEARISH ADX 24.4 Eff 0.325 RSI 40.2",
-    "[21:36 UTC] cryETHUSD: Score 0/88 (WEAK_REGIME) | 15m BEARISH ADX 20.4 Eff 0.122 RSI 39.6"
+    "[21:36 UTC] cryETHUSD: Score 0/88 (WEAK_REGIME) | 15m BEARISH ADX 20.4 Eff 0.122 RSI 39.6",
+    "[00:11 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
+    "[00:11 UTC] Today's realized P&L from contracts: $+0.00 (limit $-250.00)",
+    "[00:11 UTC] cryBTCUSD: Score 0/88 (NO_ALIGNMENT) | 15m BULLISH ADX 14.7 Eff 0.138 RSI 47.6",
+    "[00:11 UTC] cryETHUSD: Score 0/88 (MIXED) | 15m MIXED ADX 14.5 Eff 0.101 RSI 48.7"
   ],
   "agent_debates": []
 }
