@@ -658,7 +658,7 @@ async def run_cycle():
                 }
                 call2 = await gemini_call(
                     session,
-                    "You are a practical Risk Officer for a small aggressive account. Approve clean directional setups with score >= 64 and reasonable risk. Default is mild approval bias when conditions look decent. Reject only clear garbage.",
+                    "You are a practical Risk Officer for a small aggressive account. Approve clean directional setups with score >= 64 and reasonable risk. Default is mild approval bias when conditions look decent. Reject only clear garbage. Return confidence as an integer from 0 to 100 (e.g. 85, not 0.85).",
                     {
                         "symbol": symbol,
                         "score": score,
@@ -668,8 +668,13 @@ async def run_cycle():
                     },
                     schema2,
                 )
-                if not call2 or not call2.get("approve") or call2.get("confidence", 0) < 66:
-                    log(mem, f"{symbol} vetoed by Risk Officer (conf {call2.get('confidence') if call2 else 'n/a'})")
+                conf = call2.get("confidence", 0) if call2 else 0
+                if isinstance(conf, float) and 0 < conf <= 1.0:
+                    conf = int(conf * 100)
+
+                if not call2 or not call2.get("approve") or conf < 66:
+                    reason = call2.get("reason", "no reason") if call2 else "no response"
+                    log(mem, f"{symbol} vetoed by Risk Officer (approve={call2.get('approve') if call2 else 'n/a'}, conf={conf}, reason={reason})")
                     continue
 
                 # Stake sizing – fixed small for tiny accounts
