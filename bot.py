@@ -373,36 +373,7 @@ def compute_score(tf15: dict, tf1h: dict, tf4h: dict, mem: dict, symbol: str) ->
     return min(100, max(0, score)), direction
 
 async def gemini_call(session: aiohttp.ClientSession, system: str, user_data: dict, schema: dict) -> Optional[dict]:
-    # 1. Try Gemini first (fast 12s timeout)
-    if GEMINI_API_KEY:
-        url = "".join([
-            "https://",
-            "generativelanguage.googleapis",
-            ".com/v1beta/models/",
-            GEMINI_MODEL,
-            ":generateContent?key=",
-            GEMINI_API_KEY,
-        ])
-        body = {
-            "contents": [{"role": "user", "parts": [{"text": f"{system}\nRespond ONLY with valid JSON.\n\n{json.dumps(user_data, indent=2)}"}]}],
-            "generationConfig": {
-                "temperature": 0.15,
-                "response_mime_type": "application/json",
-                "response_schema": schema,
-                "thinkingConfig": {"thinkingBudget": 0},
-            },
-        }
-        try:
-            async with session.post(url, json=body, timeout=aiohttp.ClientTimeout(total=12)) as resp:
-                if resp.status == 200:
-                    data = await resp.json()
-                    raw = data["candidates"][0]["content"]["parts"][0]["text"].strip()
-                    return json.loads(raw)
-                print(f"Gemini HTTP {resp.status}, switching to Groq fallback...", flush=True)
-        except Exception as e:
-            print(f"Gemini {type(e).__name__}, switching to Groq fallback...", flush=True)
-
-    # 2. Instant fallback to Groq (openai/gpt-oss-120b)
+    # 1. Primary: Fast Groq inference (openai/gpt-oss-120b)
     if GROQ_API_KEY:
         groq_url = "".join(["https://", "api.groq", ".com/openai/v1/chat/completions"])
         required_keys = list(schema.get("properties", {}).keys())
@@ -426,15 +397,44 @@ async def gemini_call(session: aiohttp.ClientSession, system: str, user_data: di
                 groq_url,
                 headers={"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"},
                 json=groq_body,
-                timeout=aiohttp.ClientTimeout(total=15)
+                timeout=aiohttp.ClientTimeout(total=10)
             ) as resp:
                 if resp.status == 200:
                     data = await resp.json()
                     raw = data["choices"][0]["message"]["content"].strip()
                     return json.loads(raw)
-                print(f"Groq HTTP {resp.status}: {(await resp.text())[:160]}", flush=True)
+                print(f"Groq HTTP {resp.status}: {(await resp.text())[:160]}, falling back to Gemini...", flush=True)
         except Exception as e:
-            print(f"Groq exception: {type(e).__name__} {e}", flush=True)
+            print(f"Groq exception: {type(e).__name__} {e}, falling back to Gemini...", flush=True)
+
+    # 2. Backup: Gemini (6s timeout)
+    if GEMINI_API_KEY:
+        url = "".join([
+            "https://",
+            "generativelanguage.googleapis",
+            ".com/v1beta/models/",
+            GEMINI_MODEL,
+            ":generateContent?key=",
+            GEMINI_API_KEY,
+        ])
+        body = {
+            "contents": [{"role": "user", "parts": [{"text": f"{system}\nRespond ONLY with valid JSON.\n\n{json.dumps(user_data, indent=2)}"}]}],
+            "generationConfig": {
+                "temperature": 0.15,
+                "response_mime_type": "application/json",
+                "response_schema": schema,
+                "thinkingConfig": {"thinkingBudget": 0},
+            },
+        }
+        try:
+            async with session.post(url, json=body, timeout=aiohttp.ClientTimeout(total=6)) as resp:
+                if resp.status == 200:
+                    data = await resp.json()
+                    raw = data["candidates"][0]["content"]["parts"][0]["text"].strip()
+                    return json.loads(raw)
+                print(f"Gemini HTTP {resp.status}", flush=True)
+        except Exception as e:
+            print(f"Gemini {type(e).__name__}", flush=True)
 
     return None
     
