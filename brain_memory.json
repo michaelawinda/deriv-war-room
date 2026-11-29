@@ -47,10 +47,6 @@
     "Avoid trading against strong short-term momentum"
   ],
   "recent_logs": [
-    "[13:20 UTC] ERROR: Deriv error: Input validation failed: symbol, underlying_symbol",
-    "[13:25 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
-    "[13:25 UTC] R_75: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 25.0 Eff 0.025 RSI 44.4",
-    "[13:25 UTC] R_100: Score 84/64 (BEARISH) | 15m BEARISH ADX 24.3 Eff 0.723 RSI 32.8",
     "[13:25 UTC] R_100 quant pass \u2192 Score 84 | BEARISH",
     "[13:25 UTC] ERROR: Deriv error: Input validation failed: symbol, underlying_symbol",
     "[13:30 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
@@ -126,7 +122,11 @@
     "[14:50 UTC] Connected to DEMO account DOT92286262 | Balance: $9995.64",
     "[14:50 UTC] R_75: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 21.5 Eff 0.212 RSI 39.3",
     "[14:50 UTC] R_100: Position already open \u2192 skipping duplicate entry",
-    "[14:50 UTC] cryBTCUSD: Score 0/64 (NO_1H_ALIGN) | 15m BULLISH ADX 35.0 Eff 0.424 RSI 66.0"
+    "[14:50 UTC] cryBTCUSD: Score 0/64 (NO_1H_ALIGN) | 15m BULLISH ADX 35.0 Eff 0.424 RSI 66.0",
+    "[14:55 UTC] Connected to DEMO account DOT92286262 | Balance: $9995.64",
+    "[14:55 UTC] R_75: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 21.5 Eff 0.2 RSI 40.0",
+    "[14:55 UTC] R_100: Position already open \u2192 skipping duplicate entry",
+    "[14:55 UTC] cryBTCUSD: Score 0/64 (NO_1H_ALIGN) | 15m BULLISH ADX 35.0 Eff 0.479 RSI 69.1"
   ],
   "agent_debates": [
     {
