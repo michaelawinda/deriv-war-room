@@ -28,10 +28,6 @@
     "Avoid trading against strong short-term momentum"
   ],
   "recent_logs": [
-    "[10:30 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
-    "[10:30 UTC] R_75: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 26.0 Eff 0.128 RSI 42.2",
-    "[10:30 UTC] R_100: Score 0/64 (NO_1H_ALIGN) | 15m BEARISH ADX 18.4 Eff 0.05 RSI 48.6",
-    "[10:30 UTC] cryBTCUSD: Score 92/64 (BEARISH) | 15m BEARISH ADX 43.4 Eff 0.793 RSI 19.8",
     "[10:30 UTC] cryBTCUSD quant pass \u2192 Score 92 | BEARISH",
     "[10:31 UTC] cryBTCUSD Quant Analyst chose HOLD: Gemini returned None (check GEMINI_API_KEY)",
     "[10:35 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
@@ -107,7 +103,11 @@
     "[11:25 UTC] R_100: Score 0/64 (NO_1H_ALIGN) | 15m BEARISH ADX 16.7 Eff 0.297 RSI 43.9",
     "[11:25 UTC] cryBTCUSD: Score 96/64 (BEARISH) | 15m BEARISH ADX 42.9 Eff 0.416 RSI 41.9",
     "[11:25 UTC] cryBTCUSD quant pass \u2192 Score 96 | BEARISH",
-    "[11:25 UTC] cryBTCUSD vetoed by Risk Officer (conf 0.92)"
+    "[11:25 UTC] cryBTCUSD vetoed by Risk Officer (conf 0.92)",
+    "[11:35 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
+    "[11:35 UTC] R_75: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 24.4 Eff 0.173 RSI 49.8",
+    "[11:35 UTC] R_100: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 17.1 Eff 0.252 RSI 43.0",
+    "[11:35 UTC] cryBTCUSD: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 40.7 Eff 0.229 RSI 50.7"
   ],
   "agent_debates": [],
   "closed_trades": []
