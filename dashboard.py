@@ -21,6 +21,9 @@ GITHUB_RAW_MEM = "".join([
     "michaelawinda/deriv-war-room/main/brain_memory.json"
 ])
 
+SYMBOLS = ["R_75", "R_100", "cryBTCUSD"]
+SYMBOL_LABELS = {"R_75": "V75", "R_100": "V100", "cryBTCUSD": "BTCUSD"}
+
 
 @st.cache_data(ttl=20)
 def load_mem():
@@ -61,7 +64,7 @@ def get_live_deriv():
                 accounts = (await r.json()).get("data", [])
 
             demo = next(
-                (a for a in accounts if a.get("account_type") == "demo" or str(a.get("account_id", "")).startswith(("VRT", "DOT"))),
+                (a for a in accounts if a.get("account_type") == "demo" or str(a.get("account_id", "")).upper().startswith(("VRT", "DOT", "VRTC"))),
                 None
             )
             if not demo:
@@ -92,15 +95,18 @@ def get_live_deriv():
 mem = load_mem()
 live_balance, live_contracts, live_error = get_live_deriv()
 
-# Calculate stats
+# Calculate v2 stats
 stats = mem.get("asset_stats", {})
-total_wins = sum(v.get("wins", 0) for v in stats.values())
-total_losses = sum(v.get("losses", 0) for v in stats.values())
+total_wins = sum(stats.get(s, {}).get("wins", 0) for s in SYMBOLS)
+total_losses = sum(stats.get(s, {}).get("losses", 0) for s in SYMBOLS)
 total_trades = total_wins + total_losses
 win_rate = int((total_wins / total_trades) * 100) if total_trades > 0 else 100
-net_pnl = sum(v.get("net", 0.0) for v in stats.values())
+net_pnl = sum(stats.get(s, {}).get("net", 0.0) for s in SYMBOLS)
 bal_str = f"${live_balance:,.2f}" if live_balance is not None else "$10,000.00"
-is_active = mem.get("consecutive_losses", 0) < 2
+is_active = mem.get("consecutive_losses", 0) < 4
+min_score = mem.get("min_score", 64)
+today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+trades_today = mem.get("daily_trades", {}).get(today_str, 0)
 
 # ========== CUSTOM BENTO CSS ==========
 st.markdown("""
@@ -118,7 +124,6 @@ st.markdown("""
         padding: 1rem 0.9rem 3rem 0.9rem !important;
     }
 
-    /* Top Pill Bar */
     .top-pill-bar {
         display: flex;
         justify-content: center;
@@ -136,8 +141,8 @@ st.markdown("""
         gap: 10px;
     }
     .pill-pos { color: #22c55e; }
+    .pill-neg { color: #ef4444; }
 
-    /* Hero Card */
     .hero-card {
         background: linear-gradient(145deg, #161920 0%, #111318 100%);
         border: 1px solid #252a34;
@@ -178,6 +183,11 @@ st.markdown("""
         padding: 4px 10px;
         border-radius: 999px;
     }
+    .live-pill.paused {
+        background: rgba(239, 68, 68, 0.12);
+        border-color: rgba(239, 68, 68, 0.35);
+        color: #f87171;
+    }
     .bal-label {
         font-size: 11px;
         color: #94a3b8;
@@ -196,6 +206,7 @@ st.markdown("""
         font-size: 12px;
         color: #94a3b8;
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         gap: 10px;
     }
@@ -207,7 +218,6 @@ st.markdown("""
         font-weight: 700;
     }
 
-    /* Section Card */
     .section-card {
         background: #14171d;
         border: 1px solid #232832;
@@ -231,8 +241,8 @@ st.markdown("""
         gap: 3px;
         margin-bottom: 10px;
     }
-    .seg-1 { flex: 4; background: #f97316; }
-    .seg-2 { flex: 2.5; background: #eab308; }
+    .seg-1 { flex: 3.5; background: #f97316; }
+    .seg-2 { flex: 3; background: #eab308; }
     .seg-3 { flex: 2; background: #22c55e; }
     .seg-4 { flex: 1.5; background: #3b82f6; }
 
@@ -243,7 +253,6 @@ st.markdown("""
         color: #94a3b8;
     }
 
-    /* 3-Column Asset / Trade Grid */
     .trade-grid {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
@@ -275,7 +284,6 @@ st.markdown("""
         font-family: 'JetBrains Mono', monospace;
     }
 
-    /* Chat Feed Bubbles */
     .chat-wrap {
         background: #14171d;
         border: 1px solid #232832;
@@ -304,68 +312,57 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # ========== 1. TOP PILL ==========
-st.markdown(f"""
-<div class="top-pill-bar">
-    <div class="top-pill">
-        <span>⚔️ WAR ROOM</span>
-        <span class="pill-pos">{'+' if net_pnl >= 0 else ''}${net_pnl:.2f}</span>
-    </div>
-</div>
-""", unsafe_allow_html=True)
+pnl_cls = "pill-pos" if net_pnl >= 0 else "pill-neg"
+st.markdown(
+    f'<div class="top-pill-bar"><div class="top-pill">'
+    f'<span>⚔️ WAR ROOM v2</span>'
+    f'<span class="{pnl_cls}">{"+" if net_pnl >= 0 else ""}${net_pnl:.2f}</span>'
+    f'</div></div>',
+    unsafe_allow_html=True
+)
 
 # ========== 2. HERO BALANCE CARD ==========
-status_text = "● LIVE" if is_active else "● PAUSED"
-st.markdown(f"""
-<div class="hero-card">
-    <div class="hero-header">
-        <div>
-            <div class="bot-title">War Room Bot</div>
-            <div class="terminal-badge">DERIV DEMO TERMINAL</div>
-        </div>
-        <div class="live-pill">{status_text}</div>
-    </div>
-    <div class="bal-label">DEMO BALANCE • DOT92286262</div>
-    <div class="bal-amount">{bal_str}</div>
-    <div class="bal-sub">
-        <span style="color:#22c55e;font-weight:700;">{'+' if net_pnl >= 0 else ''}${net_pnl:.2f}</span>
-        <span>Gate ≥ {mem.get('min_score', 88)}</span>
-        <span class="win-badge">{total_trades} trades • {win_rate}% win</span>
-    </div>
-</div>
-""", unsafe_allow_html=True)
+status_text = "● LIVE (4m)" if is_active else "● PAUSED"
+pill_cls = "live-pill" if is_active else "live-pill paused"
+pnl_color = "#22c55e" if net_pnl >= 0 else "#f87171"
+
+st.markdown(
+    f'<div class="hero-card">'
+    f'<div class="hero-header">'
+    f'<div><div class="bot-title">War Room Bot v2</div><div class="terminal-badge">SYNTHETICS + BTC • 24/7</div></div>'
+    f'<div class="{pill_cls}">{status_text}</div>'
+    f'</div>'
+    f'<div class="bal-label">DEMO BALANCE • DOT92286262 • {len(live_contracts)} OPEN</div>'
+    f'<div class="bal-amount">{bal_str}</div>'
+    f'<div class="bal-sub">'
+    f'<span style="color:{pnl_color};font-weight:700;">{"+" if net_pnl >= 0 else ""}${net_pnl:.2f}</span>'
+    f'<span>Adaptive Gate ≥ {min_score}</span>'
+    f'<span class="win-badge">{trades_today}/15 today • {win_rate}% win</span>'
+    f'</div>'
+    f'</div>',
+    unsafe_allow_html=True
+)
 
 # ========== 3. AGENT CONTRIBUTION BAR ==========
-st.markdown("""
-<div class="section-card">
-    <div class="section-header">
-        <span>Agent War Room</span>
-        <span style="color:#38bdf8;font-size:11px;">4 active gates</span>
-    </div>
-    <div class="seg-bar">
-        <div class="seg-1"></div>
-        <div class="seg-2"></div>
-        <div class="seg-3"></div>
-        <div class="seg-4"></div>
-    </div>
-    <div class="agent-legend">
-        <span>🟠 Quant</span>
-        <span>🟡 Risk</span>
-        <span>🟢 Crypto</span>
-        <span>🔵 Forex</span>
-    </div>
-</div>
-""", unsafe_allow_html=True)
+st.markdown(
+    '<div class="section-card">'
+    '<div class="section-header"><span>War Room Engines</span><span style="color:#38bdf8;font-size:11px;">4m cron active</span></div>'
+    '<div class="seg-bar"><div class="seg-1"></div><div class="seg-2"></div><div class="seg-3"></div><div class="seg-4"></div></div>'
+    '<div class="agent-legend"><span>🟠 Quant</span><span>🟡 Risk (66%)</span><span>🟢 V75/V100</span><span>🔵 BTCUSD</span></div>'
+    '</div>',
+    unsafe_allow_html=True
+)
 
-# ========== 4. ASSET CARDS GRID ==========
+# ========== 4. MONITORED ASSETS GRID ==========
 card_items = []
-for sym in ["cryBTCUSD", "cryETHUSD", "frxEURUSD"]:
+for sym in SYMBOLS:
     st_data = stats.get(sym, {"wins": 0, "losses": 0, "net": 0.0})
     w, l, n = st_data.get("wins", 0), st_data.get("losses", 0), st_data.get("net", 0.0)
-    short_name = sym.replace("cry", "").replace("frx", "")
+    label = SYMBOL_LABELS.get(sym, sym)
     cls = "warn" if n < 0 else ""
     card_items.append(
         f'<div class="mini-card {cls}">'
-        f'<div class="mini-sym">{short_name}</div>'
+        f'<div class="mini-sym">{label} ({sym})</div>'
         f'<div class="mini-pct {cls}">{w}W / {l}L</div>'
         f'<div class="mini-pnl">{"+" if n >= 0 else ""}${n:.2f}</div>'
         f'</div>'
@@ -373,33 +370,56 @@ for sym in ["cryBTCUSD", "cryETHUSD", "frxEURUSD"]:
 
 st.markdown(
     '<div class="section-card">'
-    '<div class="section-header"><span>Monitored Assets</span><span style="color:#94a3b8;font-size:11px;">3 pairs</span></div>'
+    '<div class="section-header"><span>Active Markets</span><span style="color:#94a3b8;font-size:11px;">24/7 Synthetics + Crypto</span></div>'
     f'<div class="trade-grid">{"".join(card_items)}</div>'
     '</div>',
     unsafe_allow_html=True
 )
 
-# ========== 5. AI AGENT CONVERSATION & LIVE FEED ==========
-logs = mem.get("recent_logs", [])[-6:][::-1]
+# ========== 5. RECENT CLOSED TRADES (IF ANY) ==========
+closed = mem.get("closed_trades", [])[-6:][::-1]
+if closed:
+    closed_items = []
+    for ct in closed:
+        p = float(ct.get("profit", 0))
+        s = SYMBOL_LABELS.get(ct.get("symbol", ""), ct.get("symbol", ""))
+        cls = "warn" if p < 0 else ""
+        closed_items.append(
+            f'<div class="mini-card {cls}">'
+            f'<div class="mini-sym">{s}</div>'
+            f'<div class="mini-pct {cls}">{"+" if p >= 0 else ""}${p:.2f}</div>'
+            f'<div class="mini-pnl">{ct.get("time", "")[11:16]} UTC</div>'
+            f'</div>'
+        )
+    st.markdown(
+        '<div class="section-card">'
+        '<div class="section-header"><span>Recent Closed Trades</span><span style="color:#94a3b8;font-size:11px;">Latest 6</span></div>'
+        f'<div class="trade-grid">{"".join(closed_items)}</div>'
+        '</div>',
+        unsafe_allow_html=True
+    )
+
+# ========== 6. AI AGENT CONVERSATION & LIVE FEED ==========
+logs = mem.get("recent_logs", [])[-7:][::-1]
 debates = mem.get("agent_debates", [])[-3:][::-1]
 
 bubbles = [
-    '<div class="chat-bubble user">stay disciplined. protect the $10,000 demo capital.</div>',
-    '<div class="chat-bubble" style="border-left-color:#22c55e;"><b>🛡️ Risk Officer:</b> Copy that. Gate locked at Score ≥ 88, max 3 trades/day, 2.5% daily loss cap armed.</div>'
+    '<div class="chat-bubble user">running v2 active mode on V75, V100 & BTC. keep risk tight.</div>',
+    f'<div class="chat-bubble" style="border-left-color:#22c55e;"><b>🛡️ Risk Officer:</b> Armed. Adaptive score gate at <b>≥ {min_score}</b>, stake $0.45–$0.60, max 4 consecutive losses, 20m cooldown.</div>'
 ]
 
 if debates:
     for d in debates:
         q = d.get("quant", {})
         r = d.get("risk", {})
-        sym = d.get("symbol", "")
+        sym = SYMBOL_LABELS.get(d.get("symbol", ""), d.get("symbol", ""))
         direction = d.get("direction", "")
         score = d.get("score", 0)
         conf = r.get("confidence", 0)
         approved = "✅ APPROVED" if r.get("approve") else "🛑 VETOED"
         bubbles.append(
             f'<div class="chat-bubble" style="border-left-color:#f97316;">'
-            f'<b>📊 Quant Analyst ({sym} • Score {score}):</b> Proposing <b>{direction}</b>. {q.get("thesis", "")[:180]}'
+            f'<b>📊 Quant Analyst ({sym} • Score {score}):</b> Calling <b>{direction}</b>. {q.get("thesis", "")[:180]}'
             f'</div>'
         )
         bubbles.append(
@@ -409,9 +429,9 @@ if debates:
         )
 else:
     bubbles.append(
-        '<div class="chat-bubble" style="border-left-color:#f97316;">'
-        '<b>📊 Quant Analyst:</b> Scanning 15m / 1h / 4h alignment across BTC, ETH, and EURUSD. Waiting for a clean ≥ 88 setup before pitching to Risk Officer.'
-        '</div>'
+        f'<div class="chat-bubble" style="border-left-color:#f97316;">'
+        f'<b>📊 Quant Analyst:</b> Scanning 15m + 1h confluence on V75, V100, and BTCUSD (ADX ≥ 16, Eff ≥ 0.32). Ready to pitch any setup ≥ {min_score}.'
+        f'</div>'
     )
 
 for line in logs:
