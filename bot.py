@@ -32,8 +32,8 @@ SYMBOLS = ["R_75", "R_100", "cryBTCUSD"]
 MEMORY_FILE = "brain_memory.json"
 
 # ===== RISK & ACTIVITY PARAMETERS (more active, still protected) =====
-FIXED_STAKE = 0.45          # Fixed small stake suitable for ~$2 account
-MAX_STAKE = 0.60
+FIXED_STAKE = 1.00          # Deriv Multipliers require at least $1.00
+MAX_STAKE = 2.00
 RISK_PER_TRADE_PCT = 0.015  # fallback if balance grows
 MAX_DAILY_LOSS_PCT = 0.05
 MAX_CONSECUTIVE_LOSSES = 4
@@ -691,7 +691,7 @@ async def run_cycle():
                 stake = FIXED_STAKE
                 if balance > 8:
                     stake = min(MAX_STAKE, max(FIXED_STAKE, round(balance * RISK_PER_TRADE_PCT, 2)))
-                stake = max(0.35, min(MAX_STAKE, stake))
+                stake = max(1.00, min(MAX_STAKE, stake))
 
                 sl = round(stake * 0.38, 2)
                 tp = round(stake * 0.62, 2)
