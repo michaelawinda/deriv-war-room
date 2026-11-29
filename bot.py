@@ -597,6 +597,8 @@ async def run_cycle():
                     schema1,
                 )
                 if not call1 or call1.get("direction") not in ("MULTUP", "MULTDOWN"):
+                    reason = call1.get("thesis", "API/None response") if call1 else "Gemini returned None (check GEMINI_API_KEY)"
+                    log(mem, f"{symbol} Quant Analyst chose HOLD: {reason[:120]}")
                     continue
 
                 # Risk Officer (much less veto-happy)
