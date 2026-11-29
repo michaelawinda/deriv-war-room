@@ -1,17 +1,25 @@
 #!/usr/bin/env python3
 """
-Deriv War Room Bot - Active Multipliers (v2)
-Synthetics + BTC | Overnight capable | Adaptive learning | Less cautious
-Uses api.derivws.com PAT + OTP WebSocket flow
+Deriv War Room Bot v3 – Volatility 50 Rise/Fall (5-minute)
+----------------------------------------------------------
+• Only R_50
+• Strict 5-minute CALL / PUT
+• Max stake $0.35
+• Stake scales up only after wins (never after losses)
+• No revenge trading
+• 5m candle must align with 15m + 2h
+• Active (not ultra-cautious) but still protected
+• Learns from closed trades and adapts min_score
+• Telegram alerts + growth milestones
+• Uses modern api.derivws.com PAT + OTP flow
 """
 
 import asyncio
 import datetime
 import json
 import os
-import sys
 import traceback
-from typing import Optional, Dict, Any, List, Tuple
+from typing import Optional, Dict, Any, Tuple
 from datetime import timezone
 
 import aiohttp
@@ -21,35 +29,34 @@ import pandas as pd
 # ====================== SECRETS ======================
 DERIV_APP_ID = os.environ.get("DERIV_APP_ID", "")
 DERIV_TOKEN = os.environ.get("DERIV_DEMO_TOKEN") or os.environ.get("DERIV_TOKEN")
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
 TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
 TG_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
 
-# Primary symbols: synthetics for 24/7 + one crypto
-SYMBOLS = ["R_75", "R_100", "cryBTCUSD"]
+# ====================== CONFIG ======================
+SYMBOL = "R_50"                    # Volatility Index 50 only
+DURATION = 5
+DURATION_UNIT = "m"
+
+BASE_STAKE = 0.20                  # starting stake
+MAX_STAKE = 0.35                   # hard ceiling
+MIN_STAKE = 0.10
+
+MAX_CONSECUTIVE_LOSSES = 3
+COOLDOWN_AFTER_LOSS_MIN = 12       # minutes
+MAX_TRADES_PER_DAY = 28            # more active
+MAX_OPEN = 1                       # only one 5m contract at a time
+
+# Scoring – deliberately not ultra-cautious
+BASE_MIN_SCORE = 58
+MIN_ADX = 14
+MIN_EFFICIENCY = 0.28
 
 MEMORY_FILE = "brain_memory.json"
 
-# ===== RISK & ACTIVITY PARAMETERS (more active, still protected) =====
-FIXED_STAKE = 1.00          # Deriv Multipliers require at least $1.00
-MAX_STAKE = 2.00
-RISK_PER_TRADE_PCT = 0.015  # fallback if balance grows
-MAX_DAILY_LOSS_PCT = 0.05
-MAX_CONSECUTIVE_LOSSES = 4
-COOLDOWN_MINUTES = 20
-MAX_HOLD_HOURS = 3.0
-MAX_TRADES_PER_DAY = 15
-MAX_OPEN_POSITIONS = 3
-MIN_EFFICIENCY = 0.32
-MIN_ADX = 16
-BASE_MIN_SCORE = 64
-GEMINI_MODEL = "gemini-3.8-flash"
-
-# ====================== NEW DERIV CLIENT (api.derivws.com + OTP) ======================
+# ====================== DERIV CLIENT ======================
 class DerivClient:
-    """Modern Deriv API client using PAT + OTP WebSocket (2026)."""
-
     def __init__(self, session: aiohttp.ClientSession, app_id: str):
         self.session = session
         self.app_id = str(app_id)
@@ -69,7 +76,6 @@ class DerivClient:
             "Content-Type": "application/json",
         }
 
-        # 1. List accounts and select Demo
         async with self.session.get(f"{self.base}/accounts", headers=headers, timeout=15) as r:
             text = await r.text()
             if r.status != 200:
@@ -86,31 +92,28 @@ class DerivClient:
             None,
         )
         if not demo:
-            raise RuntimeError(f"SAFETY STOP: No demo account found. Accounts returned: {accounts}")
+            raise RuntimeError(f"No demo account found: {accounts}")
         self.demo_account = demo
         acc_id = demo["account_id"]
 
-        # 2. Request one-time WebSocket URL
         async with self.session.post(
             f"{self.base}/accounts/{acc_id}/otp", headers=headers, timeout=15
         ) as r:
             text = await r.text()
             if r.status not in (200, 201):
-                raise RuntimeError(f"OTP request failed ({r.status}): {text}")
+                raise RuntimeError(f"OTP failed ({r.status}): {text}")
             otp_data = await r.json()
             ws_url = otp_data.get("data", {}).get("url")
             if not ws_url:
-                raise RuntimeError(f"No WebSocket URL in OTP response: {otp_data}")
+                raise RuntimeError(f"No WS URL: {otp_data}")
 
-        # 3. Connect to the OTP WebSocket
         self.ws = await asyncio.wait_for(
-            self.session.ws_connect(ws_url, heartbeat=20),
-            timeout=15,
+            self.session.ws_connect(ws_url, heartbeat=20), timeout=15
         )
 
-    async def send(self, payload: dict, timeout: float = 15.0) -> dict:
+    async def send(self, payload: dict, timeout: float = 12.0) -> dict:
         if not self.ws or self.ws.closed:
-            raise RuntimeError("WebSocket is not connected")
+            raise RuntimeError("WebSocket not connected")
         async with self._lock:
             self.req_id += 1
             rid = self.req_id
@@ -122,49 +125,48 @@ class DerivClient:
                         raise RuntimeError(f"Deriv error: {msg['error'].get('message', msg['error'])}")
                     return msg
 
-    async def authorize(self, token: str):
-        # Already authenticated via OTP – return demo account info
-        return {
-            "authorize": {
-                "is_virtual": 1,
-                "loginid": self.demo_account.get("account_id", "DEMO"),
-                "balance": float(self.demo_account.get("balance", 0)),
-            }
+    async def balance(self):
+        return await self.send({"balance": 1})
+
+    async def portfolio(self):
+        return await self.send({"portfolio": 1})
+
+    async def proposal_open_contract(self, contract_id: int):
+        return await self.send({"proposal_open_contract": 1, "contract_id": contract_id})
+
+    async def ticks_history(self, symbol: str, count: int, granularity: int):
+        return await self.send({
+            "ticks_history": symbol,
+            "count": count,
+            "end": "latest",
+            "granularity": granularity,
+            "style": "candles",
+            "adjust_start_time": 1,
+        })
+
+    async def proposal(self, amount: float, contract_type: str):
+        # Try modern field first, fall back to legacy
+        payload = {
+            "proposal": 1,
+            "amount": amount,
+            "basis": "stake",
+            "contract_type": contract_type,
+            "currency": "USD",
+            "duration": DURATION,
+            "duration_unit": DURATION_UNIT,
+            "underlying_symbol": SYMBOL,
         }
-
-    async def balance(self, p: dict):
-        return await self.send(p)
-
-    async def statement(self, p: dict):
-        return await self.send(p)
-
-    async def portfolio(self, p: dict):
-        return await self.send(p)
-
-    async def proposal_open_contract(self, p: dict):
-        return await self.send(p)
-
-    async def sell(self, p: dict):
-        return await self.send(p)
-
-    async def ticks_history(self, p: dict):
-        return await self.send(p)
-
-    async def proposal(self, p: dict):
-        payload = dict(p)
-        if "symbol" in payload and "underlying_symbol" not in payload:
-            payload["underlying_symbol"] = payload.pop("symbol")
         try:
             return await self.send(payload)
         except RuntimeError as e:
-            if "underlying_symbol" in str(e) and "underlying_symbol" in payload:
-                fallback = dict(payload)
-                fallback["symbol"] = fallback.pop("underlying_symbol")
-                return await self.send(fallback)
+            if "underlying_symbol" in str(e).lower():
+                payload.pop("underlying_symbol")
+                payload["symbol"] = SYMBOL
+                return await self.send(payload)
             raise
 
-    async def buy(self, p: dict):
-        return await self.send(p)
+    async def buy(self, proposal_id: str, price: float):
+        return await self.send({"buy": proposal_id, "price": price})
 
     async def clear(self):
         if self.ws and not self.ws.closed:
@@ -177,17 +179,26 @@ def load_memory() -> dict:
         "open_meta": {},
         "last_loss_utc": None,
         "consecutive_losses": 0,
+        "consecutive_wins": 0,
         "daily_trades": {},
         "min_score": BASE_MIN_SCORE,
-        "asset_stats": {s: {"wins": 0, "losses": 0, "net": 0.0} for s in SYMBOLS},
-        "learned_rules": [
-            "Prefer symbols with positive recent expectancy",
-            "Raise min_score after losses, lower after wins",
-            "Avoid trading against strong short-term momentum",
-        ],
-        "recent_logs": [],
-        "agent_debates": [],
+        "current_stake": BASE_STAKE,
+        "starting_balance": None,
+        "peak_balance": None,
+        "milestones_hit": [],
+        "asset_stats": {
+            "wins": 0,
+            "losses": 0,
+            "net": 0.0,
+            "last_directions": [],
+        },
         "closed_trades": [],
+        "recent_logs": [],
+        "learned_rules": [
+            "Only trade when 5m, 15m and 2h trends agree",
+            "Never increase stake after a loss",
+            "Prefer clean trend + reasonable ADX over extreme RSI",
+        ],
     }
     if os.path.exists(MEMORY_FILE):
         try:
@@ -195,18 +206,15 @@ def load_memory() -> dict:
                 data = json.load(f)
             for k, v in default.items():
                 data.setdefault(k, v)
-            # Ensure all current symbols exist in stats
-            for s in SYMBOLS:
-                data["asset_stats"].setdefault(s, {"wins": 0, "losses": 0, "net": 0.0})
             return data
         except Exception:
             pass
     return default
 
 def save_memory(mem: dict):
-    mem["recent_logs"] = mem.get("recent_logs", [])[-80:]
-    mem["agent_debates"] = mem.get("agent_debates", [])[-30:]
-    mem["closed_trades"] = mem.get("closed_trades", [])[-50:]
+    mem["recent_logs"] = mem.get("recent_logs", [])[-60:]
+    mem["closed_trades"] = mem.get("closed_trades", [])[-40:]
+    mem["asset_stats"]["last_directions"] = mem["asset_stats"].get("last_directions", [])[-20:]
     with open(MEMORY_FILE, "w") as f:
         json.dump(mem, f, indent=2)
 
@@ -219,62 +227,25 @@ def log(mem: dict, msg: str):
 # ====================== TELEGRAM ======================
 async def send_tg(session: aiohttp.ClientSession, text: str):
     if not TG_TOKEN or not TG_CHAT_ID:
-        print("Telegram skipped: missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID", flush=True)
         return
-    url = f"https://telegram.org{TG_TOKEN}/sendMessage"
+    url = f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage"
     payload = {
         "chat_id": TG_CHAT_ID,
         "text": text[:4090],
+        "parse_mode": "Markdown",
         "disable_web_page_preview": True,
     }
-    for attempt in range(1, 3):
-        try:
-            async with session.post(
-                url,
-                json=payload,
-                timeout=aiohttp.ClientTimeout(total=15),
-            ) as resp:
-                if resp.status == 200:
-                    print("Telegram message sent successfully", flush=True)
-                    return
-                print(f"Telegram error {resp.status} (attempt {attempt}): {await resp.text()}", flush=True)
-        except Exception as e:
-            print(f"Telegram exception (attempt {attempt}, {type(e).__name__}): {repr(e)}", flush=True)
-        await asyncio.sleep(1.5)
-
-# ====================== HELPERS ======================
-def is_forex_session_good() -> bool:
-    # Kept only as fallback; primary symbols are synthetics
-    now = datetime.datetime.now(timezone.utc)
-    wd = now.weekday()
-    if wd == 5 or (wd == 4 and now.hour >= 21) or (wd == 6 and now.hour < 21):
-        return False
-    return 7 <= now.hour <= 17
-
-async def is_btc_dumping(api: DerivClient) -> bool:
     try:
-        h4 = await api.ticks_history(
-            {
-                "ticks_history": "cryBTCUSD",
-                "count": 3,
-                "end": "latest",
-                "granularity": 14400,
-                "style": "candles",
-                "adjust_start_time": 1,
-            }
-        )
-        c = h4.get("candles", [])
-        if len(c) >= 2:
-            chg = ((float(c[-1]["close"]) - float(c[-2]["open"])) / float(c[-2]["open"])) * 100
-            return chg <= -2.8
-    except Exception:
-        pass
-    return False
+        async with session.post(url, json=payload, timeout=aiohttp.ClientTimeout(total=12)) as resp:
+            if resp.status != 200:
+                print(f"Telegram error {resp.status}: {await resp.text()}", flush=True)
+    except Exception as e:
+        print(f"Telegram exception: {e}", flush=True)
 
+# ====================== ANALYSIS ======================
 def analyze(candles: list) -> dict:
-    """Pure pandas implementation (no pandas_ta)."""
-    if not candles or len(candles) < 20:
-        return {"close": 0, "rsi": 50, "trend": "MIXED", "adx": 0, "efficiency": 0}
+    if not candles or len(candles) < 25:
+        return {"close": 0, "rsi": 50, "trend": "MIXED", "adx": 0, "efficiency": 0, "ema9": 0, "ema21": 0}
 
     df = pd.DataFrame(candles)
     for col in ["open", "high", "low", "close"]:
@@ -285,34 +256,31 @@ def analyze(candles: list) -> dict:
     df["ema50"] = df["close"].ewm(span=50, adjust=False).mean()
 
     delta = df["close"].diff()
-    gain = delta.clip(lower=0).ewm(alpha=1 / 14, adjust=False).mean()
-    loss = (-delta.clip(upper=0)).ewm(alpha=1 / 14, adjust=False).mean()
+    gain = delta.clip(lower=0).ewm(alpha=1/14, adjust=False).mean()
+    loss = (-delta.clip(upper=0)).ewm(alpha=1/14, adjust=False).mean()
     rs = gain / loss.replace(0, np.nan)
     df["rsi"] = 100 - (100 / (1 + rs))
 
-    tr = pd.concat(
-        [
-            df["high"] - df["low"],
-            (df["high"] - df["close"].shift()).abs(),
-            (df["low"] - df["close"].shift()).abs(),
-        ],
-        axis=1,
-    ).max(axis=1)
+    tr = pd.concat([
+        df["high"] - df["low"],
+        (df["high"] - df["close"].shift()).abs(),
+        (df["low"] - df["close"].shift()).abs(),
+    ], axis=1).max(axis=1)
 
     plus_dm = df["high"].diff().clip(lower=0)
     minus_dm = (-df["low"].diff()).clip(lower=0)
     plus_dm = plus_dm.where(plus_dm > minus_dm, 0.0)
     minus_dm = minus_dm.where(minus_dm > plus_dm, 0.0)
 
-    atr = tr.ewm(alpha=1 / 14, adjust=False).mean()
-    plus_di = 100 * (plus_dm.ewm(alpha=1 / 14, adjust=False).mean() / atr)
-    minus_di = 100 * (minus_dm.ewm(alpha=1 / 14, adjust=False).mean() / atr)
+    atr = tr.ewm(alpha=1/14, adjust=False).mean()
+    plus_di = 100 * (plus_dm.ewm(alpha=1/14, adjust=False).mean() / atr)
+    minus_di = 100 * (minus_dm.ewm(alpha=1/14, adjust=False).mean() / atr)
     dx = 100 * (plus_di - minus_di).abs() / (plus_di + minus_di).replace(0, np.nan)
-    adx_val = dx.ewm(alpha=1 / 14, adjust=False).mean().iloc[-1]
+    adx_val = float(dx.ewm(alpha=1/14, adjust=False).mean().iloc[-1])
 
     latest = df.iloc[-1]
-    net = abs(df["close"].iloc[-1] - df["close"].iloc[-15])
-    vol = df["close"].diff().abs().tail(14).sum()
+    net = abs(df["close"].iloc[-1] - df["close"].iloc[-12])
+    vol = df["close"].diff().abs().tail(12).sum()
     efficiency = float(net / vol) if vol > 0 else 0.0
 
     if latest["ema9"] > latest["ema21"] > latest["ema50"]:
@@ -320,196 +288,193 @@ def analyze(candles: list) -> dict:
     elif latest["ema9"] < latest["ema21"] < latest["ema50"]:
         trend = "BEARISH"
     else:
-        trend = "MIXED"
+        # softer secondary check
+        if latest["ema9"] > latest["ema21"] and latest["close"] > latest["ema21"]:
+            trend = "BULLISH"
+        elif latest["ema9"] < latest["ema21"] and latest["close"] < latest["ema21"]:
+            trend = "BEARISH"
+        else:
+            trend = "MIXED"
 
     return {
         "close": round(float(latest["close"]), 5),
         "rsi": round(float(latest["rsi"]), 1),
         "trend": trend,
-        "adx": round(float(adx_val), 1),
+        "adx": round(adx_val, 1),
         "efficiency": round(efficiency, 3),
+        "ema9": round(float(latest["ema9"]), 5),
+        "ema21": round(float(latest["ema21"]), 5),
     }
 
-def compute_score(tf15: dict, tf1h: dict, tf4h: dict, mem: dict, symbol: str) -> Tuple[int, str]:
-    """Looser multi-timeframe scoring + asset bias."""
-    direction = tf15["trend"]
+def compute_score(tf5: dict, tf15: dict, tf2h: dict, mem: dict) -> Tuple[int, str]:
+    """Require 5m + 15m + 2h alignment. Score is intentionally active."""
+    direction = tf5["trend"]
     if direction == "MIXED":
         return 0, "MIXED"
 
-    # Soft alignment: 15m and 1h must agree; 4h is a bonus, not a hard requirement
-    if tf1h["trend"] != direction:
-        return 0, "NO_1H_ALIGN"
+    # Hard requirement: all three timeframes must agree
+    if tf15["trend"] != direction or tf2h["trend"] != direction:
+        return 0, "NO_MTF_ALIGN"
 
-    if tf15["efficiency"] < MIN_EFFICIENCY or tf15["adx"] < MIN_ADX:
+    if tf5["efficiency"] < MIN_EFFICIENCY or tf5["adx"] < MIN_ADX:
         return 0, "WEAK_REGIME"
 
-    score = 40
+    score = 42
 
-    # ADX contribution
-    if tf15["adx"] >= 26:
-        score += 22
-    elif tf15["adx"] >= 18:
+    # ADX strength
+    if tf5["adx"] >= 28:
+        score += 20
+    elif tf5["adx"] >= 20:
         score += 14
-    elif tf15["adx"] >= 16:
+    elif tf5["adx"] >= 14:
         score += 8
 
     # Efficiency
-    if tf15["efficiency"] >= 0.50:
-        score += 18
-    elif tf15["efficiency"] >= 0.38:
-        score += 12
-    elif tf15["efficiency"] >= 0.32:
-        score += 7
+    if tf5["efficiency"] >= 0.48:
+        score += 16
+    elif tf5["efficiency"] >= 0.36:
+        score += 11
+    elif tf5["efficiency"] >= 0.28:
+        score += 6
 
-    # RSI sweet zone
-    if 38 <= tf15["rsi"] <= 65:
+    # RSI not extreme
+    if 35 <= tf5["rsi"] <= 68:
         score += 10
+    elif 30 <= tf5["rsi"] <= 72:
+        score += 5
 
-    # 4h bonus
-    if tf4h["trend"] == direction:
-        score += 12
-    elif tf4h["trend"] == "MIXED":
-        score += 3
+    # Higher timeframe bonus already enforced by alignment
+    score += 8
 
-    # Asset historical bias (simple learning)
-    stats = mem.get("asset_stats", {}).get(symbol, {})
+    # Learning bias from past performance
+    stats = mem.get("asset_stats", {})
     wins = stats.get("wins", 0)
     losses = stats.get("losses", 0)
     total = wins + losses
-    if total >= 4:
-        win_rate = wins / total
-        if win_rate >= 0.58:
-            score += 8
-        elif win_rate <= 0.38:
-            score -= 10
+    if total >= 5:
+        wr = wins / total
+        if wr >= 0.55:
+            score += 7
+        elif wr <= 0.40:
+            score -= 8
 
     return min(100, max(0, score)), direction
 
-async def gemini_call(session: aiohttp.ClientSession, system: str, user_data: dict, schema: dict) -> Optional[dict]:
-    # 1. Primary: Fast Groq inference (openai/gpt-oss-120b)
-    if GROQ_API_KEY:
-        groq_url = "".join(["https://", "api.groq", ".com/openai/v1/chat/completions"])
-        required_keys = list(schema.get("properties", {}).keys())
-        groq_body = {
-            "model": "openai/gpt-oss-120b",
-            "temperature": 0.15,
-            "response_format": {"type": "json_object"},
-            "messages": [
-                {
-                    "role": "system",
-                    "content": f"{system} Output strict JSON with keys: {required_keys}."
-                },
-                {
-                    "role": "user",
-                    "content": json.dumps(user_data, indent=2)
-                }
-            ]
-        }
-        try:
-            async with session.post(
-                groq_url,
-                headers={"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"},
-                json=groq_body,
-                timeout=aiohttp.ClientTimeout(total=10)
-            ) as resp:
-                if resp.status == 200:
-                    data = await resp.json()
-                    raw = data["choices"][0]["message"]["content"].strip()
-                    return json.loads(raw)
-                print(f"Groq HTTP {resp.status}: {(await resp.text())[:160]}, falling back to Gemini...", flush=True)
-        except Exception as e:
-            print(f"Groq exception: {type(e).__name__} {e}, falling back to Gemini...", flush=True)
+def next_stake(mem: dict) -> float:
+    """Only increase stake after wins. Never after losses (no revenge)."""
+    stake = float(mem.get("current_stake", BASE_STAKE))
+    wins = mem.get("consecutive_wins", 0)
 
-    # 2. Backup: Gemini (6s timeout)
-    if GEMINI_API_KEY:
-        url = "".join([
-            "https://",
-            "generativelanguage.googleapis",
-            ".com/v1beta/models/",
-            GEMINI_MODEL,
-            ":generateContent?key=",
-            GEMINI_API_KEY,
-        ])
-        body = {
-            "contents": [{"role": "user", "parts": [{"text": f"{system}\nRespond ONLY with valid JSON.\n\n{json.dumps(user_data, indent=2)}"}]}],
-            "generationConfig": {
-                "temperature": 0.15,
-                "response_mime_type": "application/json",
-                "response_schema": schema,
-                "thinkingConfig": {"thinkingBudget": 0},
-            },
-        }
-        try:
-            async with session.post(url, json=body, timeout=aiohttp.ClientTimeout(total=6)) as resp:
-                if resp.status == 200:
-                    data = await resp.json()
-                    raw = data["candidates"][0]["content"]["parts"][0]["text"].strip()
-                    return json.loads(raw)
-                print(f"Gemini HTTP {resp.status}", flush=True)
-        except Exception as e:
-            print(f"Gemini {type(e).__name__}", flush=True)
+    if wins >= 4:
+        stake = min(MAX_STAKE, stake + 0.05)
+    elif wins >= 2:
+        stake = min(MAX_STAKE, stake + 0.03)
 
-    return None
-    
-def update_after_close(mem: dict, symbol: str, profit: float):
-    """Simple learning: update stats and adapt min_score."""
-    stats = mem["asset_stats"].setdefault(symbol, {"wins": 0, "losses": 0, "net": 0.0})
-    stats["net"] = round(stats["net"] + profit, 2)
+    # After any loss we reset toward base (handled in update_after_close)
+    return round(max(MIN_STAKE, min(MAX_STAKE, stake)), 2)
+
+def update_after_close(mem: dict, profit: float, direction: str):
+    stats = mem["asset_stats"]
+    stats["net"] = round(stats.get("net", 0) + profit, 2)
+    stats.setdefault("last_directions", []).append(direction)
 
     if profit > 0:
-        stats["wins"] += 1
+        stats["wins"] = stats.get("wins", 0) + 1
         mem["consecutive_losses"] = 0
+        mem["consecutive_wins"] = mem.get("consecutive_wins", 0) + 1
         # Slightly lower the bar after wins
-        mem["min_score"] = max(58, mem.get("min_score", BASE_MIN_SCORE) - 2)
+        mem["min_score"] = max(52, mem.get("min_score", BASE_MIN_SCORE) - 2)
+        # Allow stake to grow
+        mem["current_stake"] = next_stake(mem)
     else:
-        stats["losses"] += 1
+        stats["losses"] = stats.get("losses", 0) + 1
+        mem["consecutive_wins"] = 0
         mem["consecutive_losses"] = mem.get("consecutive_losses", 0) + 1
         mem["last_loss_utc"] = datetime.datetime.now(timezone.utc).isoformat()
-        # Raise the bar after losses
-        mem["min_score"] = min(78, mem.get("min_score", BASE_MIN_SCORE) + 3)
+        # Raise bar and reset stake (no revenge)
+        mem["min_score"] = min(72, mem.get("min_score", BASE_MIN_SCORE) + 3)
+        mem["current_stake"] = BASE_STAKE
 
     mem.setdefault("closed_trades", []).append({
         "time": datetime.datetime.now(timezone.utc).isoformat(),
-        "symbol": symbol,
+        "direction": direction,
         "profit": round(profit, 2),
+        "stake_used": mem.get("current_stake"),
     })
 
-# ====================== MAIN ======================
+# ====================== OPTIONAL LLM (kept light) ======================
+async def llm_direction_check(session: aiohttp.ClientSession, context: dict) -> Optional[str]:
+    """Optional second opinion. Returns CALL / PUT / None."""
+    if not GROQ_API_KEY and not GEMINI_API_KEY:
+        return None
+
+    system = (
+        "You are a short-term volatility trader on Deriv R_50. "
+        "Given multi-timeframe data, reply with only one word: CALL, PUT or HOLD. "
+        "Prefer CALL or PUT when 5m+15m+2h agree and momentum is clear."
+    )
+    user = json.dumps(context, indent=2)
+
+    # Groq first (fast)
+    if GROQ_API_KEY:
+        try:
+            url = "https://api.groq.com/openai/v1/chat/completions"
+            body = {
+                "model": "llama-3.3-70b-versatile",
+                "temperature": 0.1,
+                "messages": [
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": user},
+                ],
+            }
+            async with session.post(
+                url,
+                headers={"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"},
+                json=body,
+                timeout=aiohttp.ClientTimeout(total=8),
+            ) as resp:
+                if resp.status == 200:
+                    data = await resp.json()
+                    text = data["choices"][0]["message"]["content"].strip().upper()
+                    if "CALL" in text:
+                        return "CALL"
+                    if "PUT" in text:
+                        return "PUT"
+        except Exception:
+            pass
+
+    return None
+
+# ====================== MAIN CYCLE ======================
 async def run_cycle():
     mem = load_memory()
-    if not DERIV_TOKEN:
-        print("Missing DERIV_DEMO_TOKEN", flush=True)
-        return
-    if not DERIV_APP_ID:
-        print("Missing DERIV_APP_ID", flush=True)
+    if not DERIV_TOKEN or not DERIV_APP_ID:
+        print("Missing DERIV_DEMO_TOKEN or DERIV_APP_ID", flush=True)
         return
 
     api = None
-    connector = aiohttp.TCPConnector(family=2)  # Force IPv4 for fast Telegram & Deriv connections
+    connector = aiohttp.TCPConnector(family=2)
     try:
         async with aiohttp.ClientSession(connector=connector) as session:
             api = DerivClient(session, DERIV_APP_ID)
             await api.connect()
 
-            # Authorize + Demo safety
-            auth = await api.authorize(DERIV_TOKEN)
-            auth_info = auth.get("authorize", {})
-            if not auth_info.get("is_virtual"):
-                raise RuntimeError(
-                    f"SAFETY STOP: Token belongs to REAL account {auth_info.get('loginid')}. "
-                    "Generate the token while switched to Demo."
-                )
+            # Safety: demo only
+            bal_res = await api.balance()
+            balance = float(bal_res.get("balance", {}).get("balance", 0))
+            loginid = bal_res.get("balance", {}).get("loginid", "DEMO")
 
-            log(
-                mem,
-                f"Connected to DEMO account {auth_info.get('loginid')} | "
-                f"Balance: ${float(auth_info.get('balance', 0)):.2f}",
-            )
+            # Track starting / peak balance for milestones
+            if mem.get("starting_balance") is None:
+                mem["starting_balance"] = balance
+            mem["peak_balance"] = max(mem.get("peak_balance") or balance, balance)
 
-            # ---------- Protection gates ----------
+            log(mem, f"Connected | {loginid} | Balance ${balance:.2f} | Stake ${mem.get('current_stake', BASE_STAKE):.2f}")
+
+            # ---------- Protection ----------
             if mem.get("consecutive_losses", 0) >= MAX_CONSECUTIVE_LOSSES:
                 log(mem, "Max consecutive losses → resting")
-                await send_tg(session, "🛑 *War Room paused*\nMax consecutive losses reached. Resting.")
+                await send_tg(session, "🛑 *War Room paused*\nMax consecutive losses reached.")
                 return
 
             if mem.get("last_loss_utc"):
@@ -518,265 +483,129 @@ async def run_cycle():
                         datetime.datetime.now(timezone.utc)
                         - datetime.datetime.fromisoformat(mem["last_loss_utc"])
                     ).total_seconds() / 60
-                    if mins < COOLDOWN_MINUTES:
-                        log(mem, f"COOLDOWN active ({int(COOLDOWN_MINUTES - mins)}m left)")
+                    if mins < COOLDOWN_AFTER_LOSS_MIN:
+                        log(mem, f"Cooldown active ({int(COOLDOWN_AFTER_LOSS_MIN - mins)}m left)")
                         return
                 except Exception:
                     pass
 
-            bal_res = await api.balance({"balance": 1})
-            balance = float(bal_res.get("balance", {}).get("balance", auth_info.get("balance", 0)))
-            daily_cap = max(0.8, balance * MAX_DAILY_LOSS_PCT)
-
             today = datetime.datetime.now(timezone.utc).strftime("%Y-%m-%d")
-            today_start = int(
-                datetime.datetime.now(timezone.utc).replace(hour=0, minute=0, second=0).timestamp()
-            )
-
-            # Count today's bot trades
             if mem["daily_trades"].get(today, 0) >= MAX_TRADES_PER_DAY:
-                log(mem, "Max trades for today reached")
+                log(mem, "Daily trade limit reached")
                 return
 
-            # Manage ALL open positions + learning
-            port = await api.portfolio({"portfolio": 1})
+            # Manage open contracts (learning + cleanup)
+            port = await api.portfolio()
             opens = port.get("portfolio", {}).get("contracts", [])
-            open_symbols = set()
 
             for c in opens:
-                cid = str(c["contract_id"])
-                sym = mem.get("open_meta", {}).get(cid, {}).get("symbol") or c.get("symbol") or "unknown"
-                open_symbols.add(sym)
+                cid = int(c["contract_id"])
+                meta = mem.get("open_meta", {}).get(str(cid), {})
+                direction = meta.get("direction", "CALL")
 
-                poc = await api.proposal_open_contract(
-                    {"proposal_open_contract": 1, "contract_id": int(cid)}
-                )
+                poc = await api.proposal_open_contract(cid)
                 info = poc.get("proposal_open_contract", {})
-                profit = float(info.get("profit", 0))
-                start = int(info.get("date_start", 0))
-                hours_open = (datetime.datetime.now(timezone.utc).timestamp() - start) / 3600
-
-                # Time exit per contract
-                if hours_open >= MAX_HOLD_HOURS:
-                    await api.sell({"sell": int(cid), "price": 0})
-                    update_after_close(mem, sym, profit)
-                    open_symbols.discard(sym)
-                    log(mem, f"Time exit {sym} ({cid}) after {hours_open:.1f}h | P&L ${profit:+.2f}")
+                if info.get("is_sold") or info.get("status") == "sold":
+                    profit = float(info.get("profit", 0))
+                    update_after_close(mem, profit, direction)
+                    mem["open_meta"].pop(str(cid), None)
+                    log(mem, f"Closed {direction} | P&L ${profit:+.2f}")
+                    emoji = "✅" if profit > 0 else "❌"
                     await send_tg(
                         session,
-                        f"⏰ Time exit ({sym})\nHeld {hours_open:.1f}h\nP&L: ${profit:+.2f}",
+                        f"{emoji} *Trade closed*\n{direction} R_50\nP&L: `${profit:+.2f}`\n"
+                        f"Balance: `${balance:.2f}`\nWins streak: {mem.get('consecutive_wins', 0)}",
                     )
 
-            # Check capacity & balance before scanning for new trades
-            if len(open_symbols) >= MAX_OPEN_POSITIONS:
-                log(mem, f"Max concurrent positions open ({len(open_symbols)}/{MAX_OPEN_POSITIONS}) → holding")
+            if len(opens) >= MAX_OPEN:
+                log(mem, "Position already open → waiting")
                 return
 
-            if balance < MAX_STAKE * 2:
-                log(mem, f"Insufficient free balance (${balance:.2f}) for new positions")
+            if balance < MAX_STAKE * 1.5:
+                log(mem, f"Balance too low (${balance:.2f})")
                 return
 
-            # Simple BTC dump filter only for crypto
-            btc_dump = await is_btc_dumping(api)
+            # ---------- Multi-timeframe data ----------
+            h5, h15, h2h = await asyncio.gather(
+                api.ticks_history(SYMBOL, 60, 300),    # 5-minute
+                api.ticks_history(SYMBOL, 50, 900),    # 15-minute
+                api.ticks_history(SYMBOL, 40, 7200),   # 2-hour
+            )
 
-            for symbol in SYMBOLS:
-                if symbol in open_symbols:
-                    log(mem, f"{symbol}: Position already open → skipping duplicate entry")
-                    continue
+            tf5 = analyze(h5.get("candles", []))
+            tf15 = analyze(h15.get("candles", []))
+            tf2h = analyze(h2h.get("candles", []))
 
-                is_crypto = symbol.startswith("cry")
-                is_synthetic = symbol.startswith("R_")
+            score, direction = compute_score(tf5, tf15, tf2h, mem)
+            current_min = mem.get("min_score", BASE_MIN_SCORE)
 
-                if is_crypto and btc_dump:
-                    continue
+            log(
+                mem,
+                f"R_50 Score {score}/{current_min} ({direction}) | "
+                f"5m {tf5['trend']} ADX {tf5['adx']} Eff {tf5['efficiency']} RSI {tf5['rsi']} | "
+                f"15m {tf15['trend']} | 2h {tf2h['trend']}"
+            )
 
-                # Soft session filter only for non-synthetics
-                if not is_synthetic and not is_crypto and not is_forex_session_good():
-                    continue
+            if score < current_min:
+                return
 
-                h15, h1, h4 = await asyncio.gather(
-                    api.ticks_history(
-                        {
-                            "ticks_history": symbol,
-                            "count": 55,
-                            "end": "latest",
-                            "granularity": 900,
-                            "style": "candles",
-                            "adjust_start_time": 1,
-                        }
-                    ),
-                    api.ticks_history(
-                        {
-                            "ticks_history": symbol,
-                            "count": 50,
-                            "end": "latest",
-                            "granularity": 3600,
-                            "style": "candles",
-                            "adjust_start_time": 1,
-                        }
-                    ),
-                    api.ticks_history(
-                        {
-                            "ticks_history": symbol,
-                            "count": 40,
-                            "end": "latest",
-                            "granularity": 14400,
-                            "style": "candles",
-                            "adjust_start_time": 1,
-                        }
-                    ),
-                )
+            # Map trend → contract
+            contract_type = "CALL" if direction == "BULLISH" else "PUT"
 
-                tf15 = analyze(h15.get("candles", []))
-                tf1h = analyze(h1.get("candles", []))
-                tf4h = analyze(h4.get("candles", []))
+            # Optional LLM confirmation (does not block if it fails)
+            llm_dir = await llm_direction_check(session, {
+                "score": score,
+                "tf5": tf5,
+                "tf15": tf15,
+                "tf2h": tf2h,
+                "stats": mem.get("asset_stats"),
+            })
+            if llm_dir and llm_dir != contract_type:
+                log(mem, f"LLM disagreed ({llm_dir} vs {contract_type}) → skip")
+                return
 
-                score, direction = compute_score(tf15, tf1h, tf4h, mem, symbol)
-                current_min = mem.get("min_score", BASE_MIN_SCORE)
+            stake = next_stake(mem)
+            stake = max(MIN_STAKE, min(MAX_STAKE, stake))
 
-                log(
-                    mem,
-                    f"{symbol}: Score {score}/{current_min} ({direction}) | "
-                    f"15m {tf15['trend']} ADX {tf15['adx']} Eff {tf15['efficiency']} RSI {tf15['rsi']}"
-                )
+            # Proposal + Buy
+            prop = await api.proposal(stake, contract_type)
+            p = prop.get("proposal", {})
+            if not p.get("id"):
+                log(mem, "Proposal failed")
+                return
 
-                if score < current_min:
-                    continue
+            buy = await api.buy(p["id"], stake)
+            cid = str(buy["buy"]["contract_id"])
+            mem["open_meta"][cid] = {"direction": contract_type, "stake": stake}
+            mem["daily_trades"][today] = mem["daily_trades"].get(today, 0) + 1
 
-                log(mem, f"{symbol} quant pass → Score {score} | {direction}")
+            log(mem, f"EXECUTED {contract_type} R_50 | ${stake} | Score {score}")
+            await send_tg(
+                session,
+                f"""⚔️ *WAR ROOM — R_50 5m*
+*{contract_type}* opened
+Score: `{score}` | Stake: `${stake}`
+5m ADX `{tf5['adx']}` Eff `{tf5['efficiency']}` RSI `{tf5['rsi']}`
+15m + 2h aligned ✅
+Balance: `${balance:.2f}`""",
+            )
 
-                # Quant Analyst (more willing to call direction)
-                schema1 = {
-                    "type": "object",
-                    "properties": {
-                        "direction": {"type": "string", "enum": ["MULTUP", "MULTDOWN", "HOLD"]},
-                        "thesis": {"type": "string"},
-                        "invalidation": {"type": "string"},
-                    },
-                    "required": ["direction", "thesis", "invalidation"],
-                }
-                call1 = await gemini_call(
-                    session,
-                    "You are an active quant. Recommend MULTUP or MULTDOWN when 15m+1h agree and regime is acceptable. Prefer action over HOLD when score is solid. State clear invalidation.",
-                    {
-                        "symbol": symbol,
-                        "score": score,
-                        "tf15": tf15,
-                        "tf1h": tf1h,
-                        "tf4h": tf4h,
-                        "asset_stats": mem.get("asset_stats", {}).get(symbol, {}),
-                    },
-                    schema1,
-                )
-                if not call1 or call1.get("direction") not in ("MULTUP", "MULTDOWN"):
-                    reason = call1.get("thesis", "API/None response") if call1 else "API returned None (check GROQ_API_KEY / GEMINI_API_KEY)"
-                    log(mem, f"{symbol} Quant Analyst chose HOLD: {reason[:120]}")
-                    continue
-
-                # Risk Officer (much less veto-happy)
-                schema2 = {
-                    "type": "object",
-                    "properties": {
-                        "approve": {"type": "boolean"},
-                        "confidence": {"type": "integer"},
-                        "reason": {"type": "string"},
-                    },
-                    "required": ["approve", "confidence", "reason"],
-                }
-                call2 = await gemini_call(
-                    session,
-                    "You are a practical Risk Officer for a small aggressive account. Approve clean directional setups with score >= 64 and reasonable risk. Default is mild approval bias when conditions look decent. Reject only clear garbage. Return confidence as an integer from 0 to 100 (e.g. 85, not 0.85).",
-                    {
-                        "symbol": symbol,
-                        "score": score,
-                        "analyst": call1,
-                        "rules": mem.get("learned_rules", []),
-                        "consecutive_losses": mem.get("consecutive_losses", 0),
-                    },
-                    schema2,
-                )
-                conf = call2.get("confidence", 0) if call2 else 0
-                if isinstance(conf, (int, float)) and 0 < conf <= 1:
-                    conf = int(conf * 100)
-
-                if not call2 or not call2.get("approve") or conf < 66:
-                    reason = call2.get("reason", "no reason") if call2 else "no response"
-                    log(mem, f"{symbol} vetoed by Risk Officer (approve={call2.get('approve') if call2 else 'n/a'}, conf={conf}, reason={reason})")
-                    continue
-
-                # Stake sizing – fixed small for tiny accounts
-                stake = FIXED_STAKE
-                if balance > 8:
-                    stake = min(MAX_STAKE, max(FIXED_STAKE, round(balance * RISK_PER_TRADE_PCT, 2)))
-                stake = max(1.00, min(MAX_STAKE, stake))
-
-                sl = round(stake * 0.38, 2)
-                tp = round(stake * 0.62, 2)
-
-                # Multiplier: moderate for synthetics, higher for crypto when strong
-                if is_synthetic:
-                    mult = 40 if score >= 72 else 25
-                else:
-                    mult = 50 if score >= 75 else 30
-
-                if tf15["efficiency"] < 0.40 or tf15["adx"] < 20:
-                    mult = max(15, mult // 2)
-
-                prop = await api.proposal(
-                    {
-                        "proposal": 1,
-                        "amount": stake,
-                        "basis": "stake",
-                        "contract_type": call1["direction"],
-                        "currency": "USD",
-                        "symbol": symbol,
-                        "multiplier": mult,
-                        "limit_order": {"stop_loss": sl, "take_profit": tp},
-                    }
-                )
-                p = prop.get("proposal", {})
-                if not p.get("id"):
-                    log(mem, f"{symbol} proposal failed")
-                    continue
-
-                buy = await api.buy({"buy": p["id"], "price": stake})
-                cid = str(buy["buy"]["contract_id"])
-                mem["open_meta"][cid] = {"symbol": symbol, "direction": call1["direction"]}
-                mem["daily_trades"][today] = mem["daily_trades"].get(today, 0) + 1
-
-                mem.setdefault("agent_debates", []).append(
-                    {
-                        "time": datetime.datetime.now(timezone.utc).isoformat(),
-                        "symbol": symbol,
-                        "score": score,
-                        "direction": call1["direction"],
-                        "quant": call1,
-                        "risk": call2,
-                    }
-                )
-
-                log(mem, f"EXECUTED {call1['direction']} {symbol} | ${stake} @ {mult}x | Score {score}")
-                await send_tg(
-                    session,
-                    f"""⚔️ *WAR ROOM — TRADE OPENED*
-{symbol} → *{call1['direction']}*
-Score: {score}/100 | Confidence: {conf}%
-Stake: ${stake} | Multiplier: {mult}x
-SL: ${sl} | TP: ${tp}
-
-📊 *Quant*
-{call1.get('thesis', '')[:280]}
-
-⚖️ *Risk*
-{call2.get('reason', '')[:220]}
-
-Invalidation: {call1.get('invalidation', 'N/A')}
-Balance: ${balance:.2f}""",
-                )
-                break  # one new trade per cycle
+            # ---------- Growth milestones ----------
+            start_bal = mem.get("starting_balance") or balance
+            growth_pct = ((balance - start_bal) / start_bal) * 100 if start_bal else 0
+            milestones = [5, 10, 15, 20, 25, 30, 40, 50]
+            hit = mem.setdefault("milestones_hit", [])
+            for m in milestones:
+                if growth_pct >= m and m not in hit:
+                    hit.append(m)
+                    await send_tg(
+                        session,
+                        f"🚀 *Milestone reached*\nAccount up *{m}%* since tracking started\n"
+                        f"Start: `${start_bal:.2f}` → Now: `${balance:.2f}`",
+                    )
 
     except Exception as e:
-        log(mem, f"ERROR: {str(e)[:180]}")
+        log(mem, f"ERROR: {str(e)[:200]}")
         traceback.print_exc()
     finally:
         save_memory(mem)
@@ -785,7 +614,7 @@ Balance: ${balance:.2f}""",
                 await api.clear()
             except Exception:
                 pass
-        print("Bot finished – forcing exit", flush=True)
+        print("Bot finished", flush=True)
         os._exit(0)
 
 if __name__ == "__main__":
