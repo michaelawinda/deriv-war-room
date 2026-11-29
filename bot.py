@@ -150,7 +150,17 @@ class DerivClient:
         return await self.send(p)
 
     async def proposal(self, p: dict):
-        return await self.send(p)
+        payload = dict(p)
+        if "symbol" in payload and "underlying_symbol" not in payload:
+            payload["underlying_symbol"] = payload.pop("symbol")
+        try:
+            return await self.send(payload)
+        except RuntimeError as e:
+            if "underlying_symbol" in str(e) and "underlying_symbol" in payload:
+                fallback = dict(payload)
+                fallback["symbol"] = fallback.pop("underlying_symbol")
+                return await self.send(fallback)
+            raise
 
     async def buy(self, p: dict):
         return await self.send(p)
@@ -733,7 +743,7 @@ async def run_cycle():
                     session,
                     f"""⚔️ *WAR ROOM — TRADE OPENED*
 {symbol} → *{call1['direction']}*
-Score: {score}/100 | Confidence: {call2['confidence']}%
+Score: {score}/100 | Confidence: {conf}%
 Stake: ${stake} | Multiplier: {mult}x
 SL: ${sl} | TP: ${tp}
 
