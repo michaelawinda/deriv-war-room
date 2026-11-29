@@ -27,29 +27,6 @@
     "Never trade against the clear 4h trend",
     "Prefer HOLD when regime quality is questionable"
   ],
-  "recent_logs": [
-    "[20:25 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
-    "[20:26 UTC] Today's realized P&L from contracts: $+0.00 (limit $-250.00)",
-    "[21:17 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
-    "[21:17 UTC] Today's realized P&L from contracts: $+0.00 (limit $-250.00)",
-    "[21:17 UTC] cryBTCUSD: Score 0/88 (WEAK_REGIME) | 15m BEARISH ADX 23.9 Eff 0.23 RSI 40.8",
-    "[21:17 UTC] cryETHUSD: Score 0/88 (WEAK_REGIME) | 15m BEARISH ADX 19.5 Eff 0.006 RSI 44.1",
-    "[21:31 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
-    "[21:31 UTC] Today's realized P&L from contracts: $+0.00 (limit $-250.00)",
-    "[21:31 UTC] cryBTCUSD: Score 0/88 (WEAK_REGIME) | 15m BEARISH ADX 24.2 Eff 0.364 RSI 38.1",
-    "[21:31 UTC] cryETHUSD: Score 0/88 (WEAK_REGIME) | 15m BEARISH ADX 20.3 Eff 0.183 RSI 37.3",
-    "[21:36 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
-    "[21:36 UTC] Today's realized P&L from contracts: $+0.00 (limit $-250.00)",
-    "[21:36 UTC] cryBTCUSD: Score 0/88 (WEAK_REGIME) | 15m BEARISH ADX 24.4 Eff 0.325 RSI 40.2",
-    "[21:36 UTC] cryETHUSD: Score 0/88 (WEAK_REGIME) | 15m BEARISH ADX 20.4 Eff 0.122 RSI 39.6",
-    "[00:11 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
-    "[00:11 UTC] Today's realized P&L from contracts: $+0.00 (limit $-250.00)",
-    "[00:11 UTC] cryBTCUSD: Score 0/88 (NO_ALIGNMENT) | 15m BULLISH ADX 14.7 Eff 0.138 RSI 47.6",
-    "[00:11 UTC] cryETHUSD: Score 0/88 (MIXED) | 15m MIXED ADX 14.5 Eff 0.101 RSI 48.7",
-    "[07:19 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
-    "[07:19 UTC] Today's realized P&L from contracts: $+0.00 (limit $-250.00)",
-    "[07:19 UTC] cryBTCUSD: Score 0/88 (NO_ALIGNMENT) | 15m BULLISH ADX 25.2 Eff 0.332 RSI 58.0",
-    "[07:19 UTC] cryETHUSD: Score 0/88 (NO_ALIGNMENT) | 15m BULLISH ADX 22.4 Eff 0.325 RSI 56.6"
-  ],
+  "recent_logs": [],
   "agent_debates": []
 }
