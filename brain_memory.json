@@ -28,14 +28,6 @@
     "Avoid trading against strong short-term momentum"
   ],
   "recent_logs": [
-    "[10:13 UTC] R_75 quant pass \u2192 Score 73 | BEARISH",
-    "[10:13 UTC] R_75 Quant Analyst chose HOLD: Gemini returned None (check GEMINI_API_KEY)",
-    "[10:13 UTC] R_100: Score 0/64 (NO_1H_ALIGN) | 15m BEARISH ADX 20.5 Eff 0.208 RSI 54.3",
-    "[10:13 UTC] cryBTCUSD: Score 92/64 (BEARISH) | 15m BEARISH ADX 40.1 Eff 0.698 RSI 26.1",
-    "[10:13 UTC] cryBTCUSD quant pass \u2192 Score 92 | BEARISH",
-    "[10:13 UTC] cryBTCUSD Quant Analyst chose HOLD: Gemini returned None (check GEMINI_API_KEY)",
-    "[10:15 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
-    "[10:15 UTC] R_75: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 25.4 Eff 0.255 RSI 35.5",
     "[10:15 UTC] R_100: Score 0/64 (NO_1H_ALIGN) | 15m BEARISH ADX 20.2 Eff 0.133 RSI 54.0",
     "[10:15 UTC] cryBTCUSD: Score 92/64 (BEARISH) | 15m BEARISH ADX 41.3 Eff 0.688 RSI 24.8",
     "[10:15 UTC] cryBTCUSD quant pass \u2192 Score 92 | BEARISH",
@@ -107,7 +99,15 @@
     "[11:06 UTC] R_100: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 17.3 Eff 0.302 RSI 45.1",
     "[11:06 UTC] cryBTCUSD: Score 96/64 (BEARISH) | 15m BEARISH ADX 44.4 Eff 0.476 RSI 42.3",
     "[11:06 UTC] cryBTCUSD quant pass \u2192 Score 96 | BEARISH",
-    "[11:06 UTC] cryBTCUSD Quant Analyst chose HOLD: Gemini returned None (check GEMINI_API_KEY)"
+    "[11:06 UTC] cryBTCUSD Quant Analyst chose HOLD: Gemini returned None (check GEMINI_API_KEY)",
+    "[11:10 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
+    "[11:10 UTC] R_75: Score 88/64 (BEARISH) | 15m BEARISH ADX 25.0 Eff 0.432 RSI 43.6",
+    "[11:10 UTC] R_75 quant pass \u2192 Score 88 | BEARISH",
+    "[11:10 UTC] R_75 Quant Analyst chose HOLD: Gemini returned None (check GEMINI_API_KEY)",
+    "[11:10 UTC] R_100: Score 0/64 (NO_1H_ALIGN) | 15m BEARISH ADX 17.3 Eff 0.26 RSI 47.9",
+    "[11:10 UTC] cryBTCUSD: Score 100/64 (BEARISH) | 15m BEARISH ADX 44.4 Eff 0.532 RSI 39.5",
+    "[11:10 UTC] cryBTCUSD quant pass \u2192 Score 100 | BEARISH",
+    "[11:10 UTC] cryBTCUSD Quant Analyst chose HOLD: Gemini returned None (check GEMINI_API_KEY)"
   ],
   "agent_debates": [],
   "closed_trades": []
