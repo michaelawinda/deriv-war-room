@@ -1,8 +1,8 @@
-name: Deriv War Room Bot
+name: Deriv War Room Bot v3
 
 on:
   schedule:
-    - cron: '*/4 * * * *'   # every 4 minutes for more liveliness
+    - cron: '*/4 * * * *'   # every 4 minutes
   workflow_dispatch:
 
 permissions:
