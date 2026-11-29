@@ -98,7 +98,15 @@
     "[10:46 UTC] R_100: Score 0/64 (NO_1H_ALIGN) | 15m BEARISH ADX 17.4 Eff 0.054 RSI 47.6",
     "[10:46 UTC] cryBTCUSD: Score 92/64 (BEARISH) | 15m BEARISH ADX 44.8 Eff 0.875 RSI 18.5",
     "[10:46 UTC] cryBTCUSD quant pass \u2192 Score 92 | BEARISH",
-    "[10:46 UTC] cryBTCUSD Quant Analyst chose HOLD: Gemini returned None (check GEMINI_API_KEY)"
+    "[10:46 UTC] cryBTCUSD Quant Analyst chose HOLD: Gemini returned None (check GEMINI_API_KEY)",
+    "[10:50 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
+    "[10:50 UTC] R_75: Score 91/64 (BEARISH) | 15m BEARISH ADX 26.3 Eff 0.342 RSI 41.7",
+    "[10:50 UTC] R_75 quant pass \u2192 Score 91 | BEARISH",
+    "[10:50 UTC] R_75 Quant Analyst chose HOLD: Gemini returned None (check GEMINI_API_KEY)",
+    "[10:50 UTC] R_100: Score 0/64 (NO_1H_ALIGN) | 15m BEARISH ADX 17.3 Eff 0.049 RSI 47.9",
+    "[10:50 UTC] cryBTCUSD: Score 92/64 (BEARISH) | 15m BEARISH ADX 44.8 Eff 0.857 RSI 19.9",
+    "[10:50 UTC] cryBTCUSD quant pass \u2192 Score 92 | BEARISH",
+    "[10:51 UTC] cryBTCUSD Quant Analyst chose HOLD: Gemini returned None (check GEMINI_API_KEY)"
   ],
   "agent_debates": [],
   "closed_trades": []
