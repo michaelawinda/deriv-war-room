@@ -6,9 +6,9 @@
   "consecutive_wins": 0,
   "daily_trades": {},
   "min_score": 58,
-  "current_stake": 0.20,
-  "starting_balance": null,
-  "peak_balance": null,
+  "current_stake": 0.2,
+  "starting_balance": 9998.11,
+  "peak_balance": 9998.11,
   "milestones_hit": [],
   "asset_stats": {
     "wins": 0,
@@ -17,7 +17,10 @@
     "last_directions": []
   },
   "closed_trades": [],
-  "recent_logs": [],
+  "recent_logs": [
+    "[19:01 UTC] Connected | DOT92286262 | Balance $9998.11 | Stake $0.20",
+    "[19:01 UTC] R_50 Score 0/58 (NO_MTF_ALIGN) | 5m BULLISH ADX 17.4 Eff 0.109 RSI 57.7 | 15m BULLISH | 2h BEARISH"
+  ],
   "learned_rules": [
     "Only trade when 5m, 15m and 2h trends agree",
     "Never increase stake after a loss",
