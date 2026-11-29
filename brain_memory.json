@@ -47,10 +47,6 @@
     "Avoid trading against strong short-term momentum"
   ],
   "recent_logs": [
-    "[13:35 UTC] R_75: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 26.0 Eff 0.081 RSI 43.2",
-    "[13:35 UTC] R_100: Score 92/64 (BEARISH) | 15m BEARISH ADX 26.5 Eff 0.783 RSI 29.9",
-    "[13:35 UTC] R_100 quant pass \u2192 Score 92 | BEARISH",
-    "[13:35 UTC] ERROR: Deriv error: Please enter a stake amount that's at least 1.00.",
     "[13:40 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
     "[13:40 UTC] R_75: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 25.6 Eff 0.118 RSI 45.3",
     "[13:40 UTC] R_100: Score 92/64 (BEARISH) | 15m BEARISH ADX 26.6 Eff 0.781 RSI 30.2",
@@ -126,7 +122,11 @@
     "[15:05 UTC] Connected to DEMO account DOT92286262 | Balance: $9995.64",
     "[15:05 UTC] R_75: Score 83/64 (BEARISH) | 15m BEARISH ADX 22.1 Eff 0.321 RSI 38.6",
     "[15:05 UTC] R_75 quant pass \u2192 Score 83 | BEARISH",
-    "[15:05 UTC] ERROR: Deriv error: Multiplier is not in acceptable range. Accepts 50,100,200,300,500."
+    "[15:05 UTC] ERROR: Deriv error: Multiplier is not in acceptable range. Accepts 50,100,200,300,500.",
+    "[15:10 UTC] Connected to DEMO account DOT92286262 | Balance: $9995.64",
+    "[15:10 UTC] R_75: Score 83/64 (BEARISH) | 15m BEARISH ADX 22.1 Eff 0.322 RSI 38.6",
+    "[15:10 UTC] R_75 quant pass \u2192 Score 83 | BEARISH",
+    "[15:10 UTC] ERROR: Deriv error: Multiplier is not in acceptable range. Accepts 50,100,200,300,500."
   ],
   "agent_debates": [
     {
