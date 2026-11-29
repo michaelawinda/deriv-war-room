@@ -8,12 +8,16 @@
     "22231509319": {
       "symbol": "R_100",
       "direction": "MULTDOWN"
+    },
+    "22231942939": {
+      "symbol": "R_100",
+      "direction": "MULTDOWN"
     }
   },
   "last_loss_utc": null,
   "consecutive_losses": 0,
   "daily_trades": {
-    "2026-11-29": 2
+    "2026-11-29": 3
   },
   "min_score": 64,
   "asset_stats": {
@@ -39,11 +43,6 @@
     "Avoid trading against strong short-term momentum"
   ],
   "recent_logs": [
-    "[12:20 UTC] cryBTCUSD: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 33.4 Eff 0.169 RSI 49.8",
-    "[12:25 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
-    "[12:25 UTC] R_75: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 23.1 Eff 0.206 RSI 43.3",
-    "[12:25 UTC] R_100: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 18.8 Eff 0.086 RSI 36.1",
-    "[12:25 UTC] cryBTCUSD: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 34.0 Eff 0.095 RSI 46.5",
     "[12:30 UTC] Connected to DEMO account DOT92286262 | Balance: $10000.00",
     "[12:30 UTC] R_75: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 23.3 Eff 0.065 RSI 40.6",
     "[12:30 UTC] R_100: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 20.7 Eff 0.12 RSI 36.6",
@@ -118,7 +117,12 @@
     "[13:45 UTC] R_75: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 23.6 Eff 0.124 RSI 49.9",
     "[13:45 UTC] R_100: Score 92/64 (BEARISH) | 15m BEARISH ADX 29.1 Eff 0.723 RSI 28.8",
     "[13:45 UTC] R_100 quant pass \u2192 Score 92 | BEARISH",
-    "[13:45 UTC] EXECUTED MULTDOWN R_100 | $2.0 @ 40x | Score 92"
+    "[13:45 UTC] EXECUTED MULTDOWN R_100 | $2.0 @ 40x | Score 92",
+    "[13:50 UTC] Connected to DEMO account DOT92286262 | Balance: $9996.00",
+    "[13:50 UTC] R_75: Score 0/64 (WEAK_REGIME) | 15m BEARISH ADX 23.2 Eff 0.224 RSI 55.5",
+    "[13:50 UTC] R_100: Score 92/64 (BEARISH) | 15m BEARISH ADX 29.1 Eff 0.587 RSI 33.6",
+    "[13:50 UTC] R_100 quant pass \u2192 Score 92 | BEARISH",
+    "[13:50 UTC] EXECUTED MULTDOWN R_100 | $2.0 @ 40x | Score 92"
   ],
   "agent_debates": [
     {
@@ -151,6 +155,22 @@
         "approve": true,
         "confidence": 90,
         "reason": "Score 92 exceeds the 64 threshold and all technical indicators (ADX 29.1, RSI <40 on 15m and 1h) confirm a strong short\u2011term bearish momentum that matches the analyst's MULTDOWN thesis. No rule violations are present, risk appears reasonable, and the setup aligns with the account\u2019s aggressive bias. Approval granted."
+      }
+    },
+    {
+      "time": "2026-11-29T13:50:25.166719+00:00",
+      "symbol": "R_100",
+      "score": 92,
+      "direction": "MULTDOWN",
+      "quant": {
+        "direction": "MULTDOWN",
+        "thesis": "Both 15\u2011minute and 1\u2011hour timeframes show a BEARISH trend, RSI is sub\u201140, ADX indicates moderate strength, efficiency is low and the overall score is 92 \u2013 a strong signal for a down move.",
+        "invalidation": "Invalid if price closes above 365.00 or RSI on the 15\u2011minute chart rises above 45."
+      },
+      "risk": {
+        "approve": true,
+        "confidence": 88,
+        "reason": "Score 92 exceeds the 64 threshold, bearish trend confirmed on multiple timeframes, and the setup respects short\u2011term momentum. Risk controls (invalidating above 365 or RSI >45) are clear, and no recent losses penalize the trade. Hence a strong, low\u2011risk down position is approved."
       }
     }
   ],
