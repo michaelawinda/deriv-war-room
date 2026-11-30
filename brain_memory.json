@@ -18,9 +18,6 @@
   },
   "closed_trades": [],
   "recent_logs": [
-    "[23:20 UTC] Connected | DOT92286262 | Balance $9998.11 | Stake $0.20",
-    "[23:20 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BULLISH ADX 46.5 Eff 0.015 RSI 60.8 | 15m BULLISH | 2h BULLISH",
-    "[23:25 UTC] Connected | DOT92286262 | Balance $9998.11 | Stake $0.20",
     "[23:25 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BULLISH ADX 42.9 Eff 0.15 RSI 57.3 | 15m BULLISH | 2h BULLISH",
     "[23:30 UTC] Connected | DOT92286262 | Balance $9998.11 | Stake $0.20",
     "[23:30 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BULLISH ADX 42.5 Eff 0.089 RSI 64.9 | 15m BULLISH | 2h BULLISH",
@@ -77,7 +74,10 @@
     "[01:30 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BULLISH ADX 20.0 Eff 0.223 RSI 58.4 | 15m BULLISH | 2h BULLISH",
     "[01:35 UTC] Connected | DOT92286262 | Balance $9998.11 | Stake $0.20",
     "[01:35 UTC] R_50 Score 79/58 (BULLISH) | 5m BULLISH ADX 19.5 Eff 0.364 RSI 57.3 | 15m BULLISH | 2h BULLISH",
-    "[01:35 UTC] ERROR: Deriv error: Please enter a stake amount that's at least 0.35."
+    "[01:35 UTC] ERROR: Deriv error: Please enter a stake amount that's at least 0.35.",
+    "[01:40 UTC] Connected | DOT92286262 | Balance $9998.11 | Stake $0.20",
+    "[01:40 UTC] R_50 Score 85/58 (BULLISH) | 5m BULLISH ADX 20.4 Eff 0.437 RSI 61.3 | 15m BULLISH | 2h BULLISH",
+    "[01:40 UTC] ERROR: Deriv error: Please enter a stake amount that's at least 0.35."
   ],
   "learned_rules": [
     "Only trade when 5m, 15m and 2h trends agree",
