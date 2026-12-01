@@ -107,7 +107,9 @@
     "[12:55 UTC] EXECUTED PUT R_50 | $25.0 | Score 86",
     "[13:00 UTC] Connected | DOT92286262 | Bal $9994.81 | Stake $25.00 | Day -0.0%",
     "[13:00 UTC] R_50 Score 91/58 (BEARISH) | 5m BEARISH ADX 16.4 Eff 0.556 RSI 38.0 Mom -1 | 15m BEARISH | 2h BEARISH",
-    "[13:00 UTC] EXECUTED PUT R_50 | $25.0 | Score 91"
+    "[13:00 UTC] EXECUTED PUT R_50 | $25.0 | Score 91",
+    "[13:05 UTC] Connected | DOT92286262 | Bal $9969.81 | Stake $25.00 | Day -0.3%",
+    "[13:05 UTC] Position already open \u2192 waiting"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
