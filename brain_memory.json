@@ -157,7 +157,9 @@
     "[14:00 UTC] Connected | DOT92286262 | Bal $9966.86 | Stake $25.00 | Day -0.3%",
     "[14:00 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BULLISH ADX 15.0 Eff 0.029 RSI 47.2 Mom 1 | 15m MIXED | 2h BEARISH",
     "[14:05 UTC] Connected | DOT92286262 | Bal $9966.86 | Stake $25.00 | Day -0.3%",
-    "[14:05 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BEARISH ADX 17.4 Eff 0.098 RSI 38.9 Mom -1 | 15m BEARISH | 2h BEARISH"
+    "[14:05 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BEARISH ADX 17.4 Eff 0.098 RSI 38.9 Mom -1 | 15m BEARISH | 2h BEARISH",
+    "[14:10 UTC] Connected | DOT92286262 | Bal $9966.86 | Stake $25.00 | Day -0.3%",
+    "[14:10 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BULLISH ADX 17.9 Eff 0.052 RSI 46.9 Mom 1 | 15m MIXED | 2h BEARISH"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
