@@ -18,9 +18,6 @@
   },
   "closed_trades": [],
   "recent_logs": [
-    "[03:10 UTC] Connected | DOT92286262 | Balance $9998.11 | Stake $0.20",
-    "[03:10 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BULLISH ADX 34.9 Eff 0.057 RSI 54.0 | 15m BULLISH | 2h BULLISH",
-    "[03:15 UTC] Connected | DOT92286262 | Balance $9998.11 | Stake $0.20",
     "[03:15 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BULLISH ADX 33.0 Eff 0.114 RSI 50.5 | 15m BULLISH | 2h BULLISH",
     "[03:20 UTC] Connected | DOT92286262 | Balance $9998.11 | Stake $0.20",
     "[03:20 UTC] R_50 Score 0/58 (NO_MTF_ALIGN) | 5m BULLISH ADX 30.7 Eff 0.241 RSI 45.1 | 15m BULLISH | 2h BEARISH",
@@ -77,7 +74,10 @@
     "[05:10 UTC] ERROR: Deriv error: Please enter a stake amount that's at least 0.35.",
     "[05:15 UTC] Connected | DOT92286262 | Balance $9998.11 | Stake $0.20",
     "[05:15 UTC] R_50 Score 90/58 (BEARISH) | 5m BEARISH ADX 22.9 Eff 0.52 RSI 37.1 | 15m BEARISH | 2h BEARISH",
-    "[05:15 UTC] ERROR: Deriv error: Please enter a stake amount that's at least 0.35."
+    "[05:15 UTC] ERROR: Deriv error: Please enter a stake amount that's at least 0.35.",
+    "[05:20 UTC] Connected | DOT92286262 | Balance $9998.11 | Stake $0.20",
+    "[05:20 UTC] R_50 Score 85/58 (BEARISH) | 5m BEARISH ADX 25.2 Eff 0.546 RSI 30.4 | 15m BEARISH | 2h BEARISH",
+    "[05:20 UTC] ERROR: Deriv error: Please enter a stake amount that's at least 0.35."
   ],
   "learned_rules": [
     "Only trade when 5m, 15m and 2h trends agree",
