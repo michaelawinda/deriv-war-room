@@ -67,7 +67,9 @@
     "[12:15 UTC] Connected | DOT92286262 | Bal $9972.76 | Stake $25.00 | Day -0.3%",
     "[12:15 UTC] Position already open \u2192 waiting",
     "[12:20 UTC] Connected | DOT92286262 | Bal $9972.76 | Stake $25.00 | Day -0.3%",
-    "[12:20 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BULLISH ADX 14.1 Eff 0.05 RSI 51.8 Mom 1 | 15m BULLISH | 2h BEARISH"
+    "[12:20 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BULLISH ADX 14.1 Eff 0.05 RSI 51.8 Mom 1 | 15m BULLISH | 2h BEARISH",
+    "[12:25 UTC] Connected | DOT92286262 | Bal $9972.76 | Stake $25.00 | Day -0.3%",
+    "[12:25 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BEARISH ADX 12.7 Eff 0.087 RSI 49.5 Mom -1 | 15m BEARISH | 2h BEARISH"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
