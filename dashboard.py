@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from streamlit_autorefresh import st_autorefresh
 
 st.set_page_config(
-    page_title="DERIV WAR ROOM v3",
+    page_title="DERIV WAR ROOM v4 GROWTH",
     page_icon="⚔️",
     layout="centered",
     initial_sidebar_state="collapsed"
@@ -99,9 +99,8 @@ total_trades = total_wins + total_losses
 win_rate = int((total_wins / total_trades) * 100) if total_trades > 0 else 0
 net_pnl = float(stats.get("net", 0.0))
 bal_str = f"${live_balance:,.2f}" if live_balance is not None else "—"
-is_active = mem.get("consecutive_losses", 0) < 4
-min_score = mem.get("min_score", 48)
-current_stake = 0.35
+is_active = mem.get("consecutive_losses", 0) < 3
+min_score = mem.get("min_score", 58)
 consec_wins = mem.get("consecutive_wins", 0)
 consec_losses = mem.get("consecutive_losses", 0)
 today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
@@ -110,6 +109,24 @@ start_bal = mem.get("starting_balance")
 growth_pct = 0.0
 if start_bal and live_balance is not None and start_bal > 0:
     growth_pct = ((live_balance - start_bal) / start_bal) * 100
+
+# Dynamic stake estimate (mirrors bot logic)
+RISK_PCT = 0.012
+MIN_STAKE = 0.35
+MAX_STAKE = 25.0
+ANTI_BOOST = 0.25
+est_stake = MIN_STAKE
+if live_balance is not None:
+    base = max(MIN_STAKE, min(MAX_STAKE, live_balance * RISK_PCT))
+    if consec_wins > 0:
+        boost = 1.0 + min(consec_wins, 4) * ANTI_BOOST
+        base = min(MAX_STAKE, base * boost)
+    est_stake = round(max(MIN_STAKE, base), 2)
+
+day_start = mem.get("daily_start_balance", {}).get(today_str)
+day_pnl_pct = 0.0
+if day_start and live_balance is not None and day_start > 0:
+    day_pnl_pct = ((live_balance - day_start) / day_start) * 100
 
 st.markdown("""
 <style>
@@ -176,51 +193,53 @@ st.markdown("""
 pnl_cls = "pill-pos" if net_pnl >= 0 else "pill-neg"
 st.markdown(
     f'<div class="top-pill-bar"><div class="top-pill">'
-    f'<span>⚔️ WAR ROOM v3.1</span>'
+    f'<span>⚔️ WAR ROOM v4 GROWTH</span>'
     f'<span class="{pnl_cls}">{"+" if net_pnl >= 0 else ""}${net_pnl:.2f}</span>'
     f'</div></div>',
     unsafe_allow_html=True
 )
 
-status_text = "● LIVE (4m)" if is_active else "● PAUSED"
+status_text = "● LIVE (3m)" if is_active else "● PAUSED"
 pill_cls = "live-pill" if is_active else "live-pill paused"
 pnl_color = "#22c55e" if net_pnl >= 0 else "#f87171"
 growth_color = "#22c55e" if growth_pct >= 0 else "#f87171"
+day_color = "#22c55e" if day_pnl_pct >= 0 else "#f87171"
 
 st.markdown(
     f'<div class="hero-card">'
     f'<div class="hero-header">'
-    f'<div><div class="bot-title">War Room Bot v3.1</div>'
-    f'<div class="terminal-badge">R_50 • 5m RISE/FALL • $0.35 STAKE</div></div>'
+    f'<div><div class="bot-title">War Room Bot v4</div>'
+    f'<div class="terminal-badge">R_50 • 5m RISE/FALL • DYNAMIC STAKE</div></div>'
     f'<div class="{pill_cls}">{status_text}</div>'
     f'</div>'
     f'<div class="bal-label">DEMO BALANCE • {len(live_contracts)} OPEN</div>'
     f'<div class="bal-amount">{bal_str}</div>'
     f'<div class="bal-sub">'
     f'<span style="color:{pnl_color};font-weight:700;">{"+" if net_pnl >= 0 else ""}${net_pnl:.2f}</span>'
-    f'<span style="color:{growth_color};font-weight:700;">{growth_pct:+.1f}%</span>'
+    f'<span style="color:{growth_color};font-weight:700;">{growth_pct:+.1f}% overall</span>'
+    f'<span style="color:{day_color};font-weight:700;">{day_pnl_pct:+.1f}% today</span>'
     f'<span>Gate ≥ {min_score}</span>'
-    f'<span class="win-badge">{trades_today}/40 today • {win_rate}% win</span>'
+    f'<span class="win-badge">{trades_today}/35 today • {win_rate}% win</span>'
     f'</div></div>',
     unsafe_allow_html=True
 )
 
 st.markdown(
     f'<div class="section-card">'
-    f'<div class="section-header"><span>R_50 Performance</span><span style="color:#94a3b8;font-size:11px;">5m CALL/PUT</span></div>'
+    f'<div class="section-header"><span>R_50 Performance</span><span style="color:#94a3b8;font-size:11px;">Growth Mode</span></div>'
     f'<div class="trade-grid">'
     f'<div class="mini-card"><div class="mini-sym">Wins / Losses</div>'
     f'<div class="mini-pct">{total_wins}W / {total_losses}L</div>'
     f'<div class="mini-pnl">Win rate {win_rate}%</div></div>'
-    f'<div class="mini-card"><div class="mini-sym">Stake</div>'
-    f'<div class="mini-pct">${current_stake:.2f}</div>'
-    f'<div class="mini-pnl">Fixed (min Rise/Fall)</div></div>'
+    f'<div class="mini-card"><div class="mini-sym">Next Stake</div>'
+    f'<div class="mini-pct">${est_stake:.2f}</div>'
+    f'<div class="mini-pnl">1.2% bal + anti-MG</div></div>'
     f'<div class="mini-card"><div class="mini-sym">Win Streak</div>'
     f'<div class="mini-pct">{consec_wins}</div>'
     f'<div class="mini-pnl">Loss streak {consec_losses}</div></div>'
     f'<div class="mini-card {"warn" if net_pnl < 0 else ""}"><div class="mini-sym">Net P&L</div>'
     f'<div class="mini-pct {"warn" if net_pnl < 0 else ""}">{"+" if net_pnl >= 0 else ""}${net_pnl:.2f}</div>'
-    f'<div class="mini-pnl">Since reset</div></div>'
+    f'<div class="mini-pnl">Since tracking</div></div>'
     f'</div></div>',
     unsafe_allow_html=True
 )
@@ -248,7 +267,8 @@ if closed:
 logs = mem.get("recent_logs", [])[-8:][::-1]
 bubbles = [
     f'<div class="chat-bubble" style="border-left-color:#22c55e;">'
-    f'<b>🛡️ Risk:</b> R_50 only • 5m Rise/Fall • Stake $0.35 fixed • Gate ≥ {min_score} • Active mode'
+    f'<b>🛡️ Growth Risk:</b> Dynamic 1.2% stake • Anti-martingale on wins • Gate ≥ {min_score} • '
+    f'Daily +8% target / -6% stop • Max 3 losses in a row'
     f'</div>'
 ]
 for line in logs:
