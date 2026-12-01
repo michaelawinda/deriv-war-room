@@ -3,7 +3,14 @@
   "open_meta": {
     "22436135179": {
       "direction": "PUT",
-      "stake": 0.35
+      "stake": 0.35,
+      "features": {
+        "adx": 15.1,
+        "efficiency": 0.197,
+        "rsi": 48.9,
+        "momentum": -1,
+        "score": 76
+      }
     }
   },
   "last_loss_utc": null,
@@ -12,7 +19,10 @@
   "daily_trades": {
     "2026-12-01": 1
   },
-  "min_score": 48,
+  "daily_start_balance": {
+    "2026-12-01": 9998.11
+  },
+  "min_score": 58,
   "current_stake": 0.35,
   "starting_balance": 9998.11,
   "peak_balance": 9998.11,
@@ -21,7 +31,9 @@
     "wins": 0,
     "losses": 0,
     "net": 0.0,
-    "last_directions": []
+    "last_directions": [],
+    "feature_wins": {},
+    "feature_losses": {}
   },
   "closed_trades": [],
   "recent_logs": [
@@ -33,11 +45,11 @@
     "[11:50 UTC] R_50 Score 76/48 (BEARISH) | 5m BEARISH ADX 15.1 Eff 0.197 RSI 48.9 | 15m BEARISH | 2h BEARISH",
     "[11:50 UTC] EXECUTED PUT R_50 | $0.35 | Score 76",
     "[11:55 UTC] Connected | DOT92286262 | Balance $9997.76 | Stake $0.35",
-    "[11:55 UTC] Position already open \u2192 waiting"
+    "[11:55 UTC] Position already open → waiting"
   ],
   "learned_rules": [
-    "Prefer 5m + 15m alignment; 2h is a bonus",
-    "Stake fixed at $0.35 \u2013 never revenge size",
-    "Stay active when regime is acceptable"
+    "High conviction only – quality over quantity",
+    "Stake scales with balance (1.2%) + mild anti-martingale",
+    "Protect capital first, then compound aggressively on streaks"
   ]
 }
