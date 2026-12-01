@@ -31,7 +31,9 @@
     "[11:45 UTC] R_50 Score 0/48 (NO_15M_ALIGN) | 5m BULLISH ADX 16.0 Eff 0.177 RSI 54.8 | 15m BEARISH | 2h BEARISH",
     "[11:50 UTC] Connected | DOT92286262 | Balance $9998.11 | Stake $0.35",
     "[11:50 UTC] R_50 Score 76/48 (BEARISH) | 5m BEARISH ADX 15.1 Eff 0.197 RSI 48.9 | 15m BEARISH | 2h BEARISH",
-    "[11:50 UTC] EXECUTED PUT R_50 | $0.35 | Score 76"
+    "[11:50 UTC] EXECUTED PUT R_50 | $0.35 | Score 76",
+    "[11:55 UTC] Connected | DOT92286262 | Balance $9997.76 | Stake $0.35",
+    "[11:55 UTC] Position already open \u2192 waiting"
   ],
   "learned_rules": [
     "Prefer 5m + 15m alignment; 2h is a bonus",
