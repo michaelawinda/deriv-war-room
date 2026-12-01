@@ -1,8 +1,8 @@
-name: Deriv War Room Bot v3
+name: Deriv War Room Bot v4 Growth
 
 on:
   schedule:
-    - cron: '*/4 * * * *'
+    - cron: '*/3 * * * *'   # slightly more frequent for better candle timing
   workflow_dispatch:
 
 permissions:
@@ -11,7 +11,7 @@ permissions:
 jobs:
   trade:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 6
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -28,7 +28,7 @@ jobs:
           pip install aiohttp numpy pandas
 
       - name: Run bot
-        timeout-minutes: 3
+        timeout-minutes: 4
         env:
           DERIV_APP_ID: ${{ secrets.DERIV_APP_ID }}
           DERIV_DEMO_TOKEN: ${{ secrets.DERIV_DEMO_TOKEN }}
