@@ -330,13 +330,24 @@
         "momentum": 1,
         "score": 98
       }
+    },
+    "22479582079": {
+      "direction": "CALL",
+      "stake": 25.0,
+      "features": {
+        "adx": 49.2,
+        "efficiency": 0.623,
+        "rsi": 74.8,
+        "momentum": 1,
+        "score": 98
+      }
     }
   },
   "last_loss_utc": null,
   "consecutive_losses": 0,
   "consecutive_wins": 0,
   "daily_trades": {
-    "2026-12-01": 30
+    "2026-12-01": 31
   },
   "daily_start_balance": {
     "2026-12-01": 9998.11
@@ -344,7 +355,7 @@
   "min_score": 58,
   "current_stake": 0.35,
   "starting_balance": 9998.11,
-  "peak_balance": 10018.62,
+  "peak_balance": 10026.28,
   "milestones_hit": [],
   "asset_stats": {
     "wins": 0,
@@ -356,9 +367,6 @@
   },
   "closed_trades": [],
   "recent_logs": [
-    "[17:35 UTC] R_50 Score 0/58 (NO_15M_ALIGN) | 5m BULLISH ADX 15.5 Eff 0.195 RSI 50.4 Mom 1 | 15m BEARISH | 2h BEARISH",
-    "[17:40 UTC] Connected | DOT92286262 | Bal $9930.18 | Stake $25.00 | Day -0.7%",
-    "[17:40 UTC] R_50 Score 0/58 (MIXED) | 5m MIXED ADX 14.5 Eff 0.112 RSI 50.1 Mom -1 | 15m BEARISH | 2h BEARISH",
     "[17:45 UTC] Connected | DOT92286262 | Bal $9930.18 | Stake $25.00 | Day -0.7%",
     "[17:45 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BULLISH ADX 14.5 Eff 0.032 RSI 52.6 Mom 1 | 15m BULLISH | 2h BEARISH",
     "[17:50 UTC] Connected | DOT92286262 | Bal $9930.18 | Stake $25.00 | Day -0.7%",
@@ -435,7 +443,10 @@
     "[20:10 UTC] R_50 Score 0/58 (MIXED) | 5m MIXED ADX 46.1 Eff 0.408 RSI 68.1 Mom -1 | 15m BULLISH | 2h BULLISH",
     "[20:15 UTC] Connected | DOT92286262 | Bal $10004.17 | Stake $25.00 | Day +0.1%",
     "[20:15 UTC] R_50 Score 98/58 (BULLISH) | 5m BULLISH ADX 47.4 Eff 0.551 RSI 72.3 Mom 1 | 15m BULLISH | 2h BULLISH",
-    "[20:15 UTC] EXECUTED CALL R_50 | $25.0 | Score 98"
+    "[20:15 UTC] EXECUTED CALL R_50 | $25.0 | Score 98",
+    "[20:20 UTC] Connected | DOT92286262 | Bal $10026.28 | Stake $25.00 | Day +0.3%",
+    "[20:20 UTC] R_50 Score 98/58 (BULLISH) | 5m BULLISH ADX 49.2 Eff 0.623 RSI 74.8 Mom 1 | 15m BULLISH | 2h BULLISH",
+    "[20:20 UTC] EXECUTED CALL R_50 | $25.0 | Score 98"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
