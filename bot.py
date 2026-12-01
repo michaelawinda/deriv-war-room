@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """
-Deriv War Room Bot v3 – Volatility 50 Rise/Fall (5-minute)
-----------------------------------------------------------
+Deriv War Room Bot v3.1 – Volatility 50 Rise/Fall (5-minute)
+------------------------------------------------------------
 • Only R_50
 • Strict 5-minute CALL / PUT
-• Max stake $0.35
-• Stake scales up only after wins (never after losses)
-• No revenge trading
-• 5m candle must align with 15m + 2h
-• Active but protected
+• Stake fixed at $0.35 (Deriv minimum for Rise/Fall)
+• No revenge trading (stake never increases after losses)
+• Softer 5m + 15m alignment (2h is bonus only)
+• Active scoring – takes more trades
 • Learns from closed trades
 • Telegram alerts + growth milestones
 • Modern api.derivws.com PAT + OTP flow
@@ -19,7 +18,7 @@ import datetime
 import json
 import os
 import traceback
-from typing import Optional, Dict, Any, Tuple
+from typing import Optional, Tuple
 from datetime import timezone
 
 import aiohttp
@@ -34,23 +33,25 @@ GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
 TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
 TG_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
 
-# ====================== CONFIG ======================
+# ====================== CONFIG (more active) ======================
 SYMBOL = "R_50"
 DURATION = 5
 DURATION_UNIT = "m"
 
-BASE_STAKE = 0.20
+# Rise/Fall minimum stake on Deriv is $0.35
+STAKE = 0.35
+BASE_STAKE = 0.35
 MAX_STAKE = 0.35
-MIN_STAKE = 0.10
+MIN_STAKE = 0.35
 
-MAX_CONSECUTIVE_LOSSES = 3
-COOLDOWN_AFTER_LOSS_MIN = 12
-MAX_TRADES_PER_DAY = 28
+MAX_CONSECUTIVE_LOSSES = 4
+COOLDOWN_AFTER_LOSS_MIN = 7
+MAX_TRADES_PER_DAY = 40
 MAX_OPEN = 1
 
-BASE_MIN_SCORE = 58
-MIN_ADX = 14
-MIN_EFFICIENCY = 0.28
+BASE_MIN_SCORE = 48
+MIN_ADX = 10
+MIN_EFFICIENCY = 0.18
 
 MEMORY_FILE = "brain_memory.json"
 
@@ -180,7 +181,7 @@ def load_memory() -> dict:
         "consecutive_wins": 0,
         "daily_trades": {},
         "min_score": BASE_MIN_SCORE,
-        "current_stake": BASE_STAKE,
+        "current_stake": STAKE,
         "starting_balance": None,
         "peak_balance": None,
         "milestones_hit": [],
@@ -193,9 +194,9 @@ def load_memory() -> dict:
         "closed_trades": [],
         "recent_logs": [],
         "learned_rules": [
-            "Only trade when 5m, 15m and 2h trends agree",
-            "Never increase stake after a loss",
-            "Prefer clean trend + reasonable ADX over extreme RSI",
+            "Prefer 5m + 15m alignment; 2h is a bonus",
+            "Stake fixed at $0.35 – never revenge size",
+            "Stay active when regime is acceptable",
         ],
     }
     if os.path.exists(MEMORY_FILE):
@@ -204,6 +205,8 @@ def load_memory() -> dict:
                 data = json.load(f)
             for k, v in default.items():
                 data.setdefault(k, v)
+            # Force correct stake
+            data["current_stake"] = STAKE
             return data
         except Exception:
             pass
@@ -281,14 +284,15 @@ def analyze(candles: list) -> dict:
     vol = df["close"].diff().abs().tail(12).sum()
     efficiency = float(net / vol) if vol > 0 else 0.0
 
-    if latest["ema9"] > latest["ema21"] > latest["ema50"]:
+    # Looser trend definition
+    if latest["ema9"] > latest["ema21"] and latest["close"] > latest["ema21"]:
         trend = "BULLISH"
-    elif latest["ema9"] < latest["ema21"] < latest["ema50"]:
+    elif latest["ema9"] < latest["ema21"] and latest["close"] < latest["ema21"]:
         trend = "BEARISH"
     else:
-        if latest["ema9"] > latest["ema21"] and latest["close"] > latest["ema21"]:
+        if len(df) >= 3 and df["close"].iloc[-1] > df["close"].iloc[-3]:
             trend = "BULLISH"
-        elif latest["ema9"] < latest["ema21"] and latest["close"] < latest["ema21"]:
+        elif len(df) >= 3 and df["close"].iloc[-1] < df["close"].iloc[-3]:
             trend = "BEARISH"
         else:
             trend = "MIXED"
@@ -304,38 +308,49 @@ def analyze(candles: list) -> dict:
     }
 
 def compute_score(tf5: dict, tf15: dict, tf2h: dict, mem: dict) -> Tuple[int, str]:
+    """Active scoring: 5m primary, 15m soft filter, 2h bonus only."""
     direction = tf5["trend"]
     if direction == "MIXED":
         return 0, "MIXED"
 
-    if tf15["trend"] != direction or tf2h["trend"] != direction:
-        return 0, "NO_MTF_ALIGN"
+    # Block only if 15m is clearly against us
+    if tf15["trend"] != direction and tf15["trend"] != "MIXED":
+        return 0, "NO_15M_ALIGN"
+
+    strong_5m = tf5["adx"] >= 22 and tf5["efficiency"] >= 0.25
+    if tf15["trend"] != direction and not strong_5m:
+        return 0, "WEAK_15M"
 
     if tf5["efficiency"] < MIN_EFFICIENCY or tf5["adx"] < MIN_ADX:
         return 0, "WEAK_REGIME"
 
-    score = 42
+    score = 38
 
-    if tf5["adx"] >= 28:
-        score += 20
-    elif tf5["adx"] >= 20:
+    if tf5["adx"] >= 26:
+        score += 18
+    elif tf5["adx"] >= 18:
+        score += 12
+    elif tf5["adx"] >= 10:
+        score += 7
+
+    if tf5["efficiency"] >= 0.40:
         score += 14
-    elif tf5["adx"] >= 14:
-        score += 8
-
-    if tf5["efficiency"] >= 0.48:
-        score += 16
-    elif tf5["efficiency"] >= 0.36:
-        score += 11
     elif tf5["efficiency"] >= 0.28:
-        score += 6
-
-    if 35 <= tf5["rsi"] <= 68:
-        score += 10
-    elif 30 <= tf5["rsi"] <= 72:
+        score += 9
+    elif tf5["efficiency"] >= 0.18:
         score += 5
 
-    score += 8  # MTF alignment bonus
+    if 32 <= tf5["rsi"] <= 70:
+        score += 8
+    elif 25 <= tf5["rsi"] <= 75:
+        score += 4
+
+    if tf15["trend"] == direction:
+        score += 10
+    if tf2h["trend"] == direction:
+        score += 8
+    elif tf2h["trend"] == "MIXED":
+        score += 2
 
     stats = mem.get("asset_stats", {})
     wins = stats.get("wins", 0)
@@ -344,22 +359,11 @@ def compute_score(tf5: dict, tf15: dict, tf2h: dict, mem: dict) -> Tuple[int, st
     if total >= 5:
         wr = wins / total
         if wr >= 0.55:
-            score += 7
+            score += 6
         elif wr <= 0.40:
-            score -= 8
+            score -= 6
 
     return min(100, max(0, score)), direction
-
-def next_stake(mem: dict) -> float:
-    stake = float(mem.get("current_stake", BASE_STAKE))
-    wins = mem.get("consecutive_wins", 0)
-
-    if wins >= 4:
-        stake = min(MAX_STAKE, stake + 0.05)
-    elif wins >= 2:
-        stake = min(MAX_STAKE, stake + 0.03)
-
-    return round(max(MIN_STAKE, min(MAX_STAKE, stake)), 2)
 
 def update_after_close(mem: dict, profit: float, direction: str):
     stats = mem["asset_stats"]
@@ -370,32 +374,32 @@ def update_after_close(mem: dict, profit: float, direction: str):
         stats["wins"] = stats.get("wins", 0) + 1
         mem["consecutive_losses"] = 0
         mem["consecutive_wins"] = mem.get("consecutive_wins", 0) + 1
-        mem["min_score"] = max(52, mem.get("min_score", BASE_MIN_SCORE) - 2)
-        mem["current_stake"] = next_stake(mem)
+        mem["min_score"] = max(42, mem.get("min_score", BASE_MIN_SCORE) - 2)
     else:
         stats["losses"] = stats.get("losses", 0) + 1
         mem["consecutive_wins"] = 0
         mem["consecutive_losses"] = mem.get("consecutive_losses", 0) + 1
         mem["last_loss_utc"] = datetime.datetime.now(timezone.utc).isoformat()
-        mem["min_score"] = min(72, mem.get("min_score", BASE_MIN_SCORE) + 3)
-        mem["current_stake"] = BASE_STAKE
+        # Cap how cautious we become
+        mem["min_score"] = min(62, mem.get("min_score", BASE_MIN_SCORE) + 2)
+
+    mem["current_stake"] = STAKE  # always fixed
 
     mem.setdefault("closed_trades", []).append({
         "time": datetime.datetime.now(timezone.utc).isoformat(),
         "direction": direction,
         "profit": round(profit, 2),
-        "stake_used": mem.get("current_stake"),
+        "stake_used": STAKE,
     })
 
-# ====================== OPTIONAL LLM ======================
+# ====================== OPTIONAL LLM (advisory only) ======================
 async def llm_direction_check(session: aiohttp.ClientSession, context: dict) -> Optional[str]:
     if not GROQ_API_KEY and not GEMINI_API_KEY:
         return None
 
     system = (
         "You are a short-term volatility trader on Deriv R_50. "
-        "Given multi-timeframe data, reply with only one word: CALL, PUT or HOLD. "
-        "Prefer CALL or PUT when 5m+15m+2h agree and momentum is clear."
+        "Reply with only one word: CALL, PUT or HOLD."
     )
     user = json.dumps(context, indent=2)
 
@@ -448,8 +452,9 @@ async def run_cycle():
             if mem.get("starting_balance") is None:
                 mem["starting_balance"] = balance
             mem["peak_balance"] = max(mem.get("peak_balance") or balance, balance)
+            mem["current_stake"] = STAKE
 
-            log(mem, f"Connected | {loginid} | Balance ${balance:.2f} | Stake ${mem.get('current_stake', BASE_STAKE):.2f}")
+            log(mem, f"Connected | {loginid} | Balance ${balance:.2f} | Stake ${STAKE:.2f}")
 
             if mem.get("consecutive_losses", 0) >= MAX_CONSECUTIVE_LOSSES:
                 log(mem, "Max consecutive losses → resting")
@@ -499,14 +504,14 @@ async def run_cycle():
                 log(mem, "Position already open → waiting")
                 return
 
-            if balance < MAX_STAKE * 1.5:
+            if balance < STAKE * 1.5:
                 log(mem, f"Balance too low (${balance:.2f})")
                 return
 
             h5, h15, h2h = await asyncio.gather(
-                api.ticks_history(SYMBOL, 60, 300),
-                api.ticks_history(SYMBOL, 50, 900),
-                api.ticks_history(SYMBOL, 40, 7200),
+                api.ticks_history(SYMBOL, 60, 300),   # 5m
+                api.ticks_history(SYMBOL, 50, 900),   # 15m
+                api.ticks_history(SYMBOL, 40, 7200),  # 2h
             )
 
             tf5 = analyze(h5.get("candles", []))
@@ -528,6 +533,7 @@ async def run_cycle():
 
             contract_type = "CALL" if direction == "BULLISH" else "PUT"
 
+            # LLM is advisory only – never blocks
             llm_dir = await llm_direction_check(session, {
                 "score": score,
                 "tf5": tf5,
@@ -536,11 +542,9 @@ async def run_cycle():
                 "stats": mem.get("asset_stats"),
             })
             if llm_dir and llm_dir != contract_type:
-                log(mem, f"LLM disagreed ({llm_dir} vs {contract_type}) → skip")
-                return
+                log(mem, f"LLM preferred {llm_dir} (still taking {contract_type})")
 
-            stake = next_stake(mem)
-            stake = max(MIN_STAKE, min(MAX_STAKE, stake))
+            stake = STAKE
 
             prop = await api.proposal(stake, contract_type)
             p = prop.get("proposal", {})
@@ -560,7 +564,7 @@ async def run_cycle():
 *{contract_type}* opened
 Score: `{score}` | Stake: `${stake}`
 5m ADX `{tf5['adx']}` Eff `{tf5['efficiency']}` RSI `{tf5['rsi']}`
-15m + 2h aligned ✅
+15m: {tf15['trend']} | 2h: {tf2h['trend']}
 Balance: `${balance:.2f}`""",
             )
 
