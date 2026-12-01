@@ -7,8 +7,8 @@
   "daily_trades": {},
   "min_score": 48,
   "current_stake": 0.35,
-  "starting_balance": null,
-  "peak_balance": null,
+  "starting_balance": 9998.11,
+  "peak_balance": 9998.11,
   "milestones_hit": [],
   "asset_stats": {
     "wins": 0,
@@ -17,10 +17,13 @@
     "last_directions": []
   },
   "closed_trades": [],
-  "recent_logs": [],
+  "recent_logs": [
+    "[11:41 UTC] Connected | DOT92286262 | Balance $9998.11 | Stake $0.35",
+    "[11:41 UTC] R_50 Score 0/48 (NO_15M_ALIGN) | 5m BULLISH ADX 16.6 Eff 0.182 RSI 52.6 | 15m BEARISH | 2h BEARISH"
+  ],
   "learned_rules": [
     "Prefer 5m + 15m alignment; 2h is a bonus",
-    "Stake fixed at $0.35 – never revenge size",
+    "Stake fixed at $0.35 \u2013 never revenge size",
     "Stay active when regime is acceptable"
   ]
 }
