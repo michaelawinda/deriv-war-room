@@ -99,9 +99,9 @@ total_trades = total_wins + total_losses
 win_rate = int((total_wins / total_trades) * 100) if total_trades > 0 else 0
 net_pnl = float(stats.get("net", 0.0))
 bal_str = f"${live_balance:,.2f}" if live_balance is not None else "—"
-is_active = mem.get("consecutive_losses", 0) < 3
-min_score = mem.get("min_score", 58)
-current_stake = mem.get("current_stake", 0.20)
+is_active = mem.get("consecutive_losses", 0) < 4
+min_score = mem.get("min_score", 48)
+current_stake = 0.35
 consec_wins = mem.get("consecutive_wins", 0)
 consec_losses = mem.get("consecutive_losses", 0)
 today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
@@ -111,13 +111,11 @@ growth_pct = 0.0
 if start_bal and live_balance is not None and start_bal > 0:
     growth_pct = ((live_balance - start_bal) / start_bal) * 100
 
-# ========== CSS ==========
 st.markdown("""
 <style>
     .stApp { background-color: #0b0d10; color: #f1f5f9; font-family: 'Inter', sans-serif; }
     header[data-testid="stHeader"] { display: none; }
     .block-container { max-width: 520px !important; padding: 1rem 0.9rem 3rem 0.9rem !important; }
-
     .top-pill-bar { display: flex; justify-content: center; margin-bottom: 14px; }
     .top-pill {
         background: #171a21; border: 1px solid #262b36; border-radius: 999px;
@@ -126,18 +124,16 @@ st.markdown("""
     }
     .pill-pos { color: #22c55e; }
     .pill-neg { color: #ef4444; }
-
     .hero-card {
         background: linear-gradient(145deg, #161920 0%, #111318 100%);
         border: 1px solid #252a34; border-radius: 22px; padding: 20px;
         margin-bottom: 14px; box-shadow: 0 12px 30px rgba(0,0,0,0.45);
     }
     .hero-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
-    .bot-title { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; margin: 0; }
+    .bot-title { font-size: 20px; font-weight: 800; margin: 0; }
     .terminal-badge {
         display: inline-block; background: #d97742; color: #0b0d10;
-        font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 5px;
-        margin-top: 4px; letter-spacing: 0.5px;
+        font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 5px; margin-top: 4px;
     }
     .live-pill {
         background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.35);
@@ -147,13 +143,9 @@ st.markdown("""
         background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.35); color: #f87171;
     }
     .bal-label { font-size: 11px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.6px; }
-    .bal-amount {
-        font-size: 40px; font-weight: 800; color: #22c55e; line-height: 1.1;
-        margin: 4px 0 8px 0; letter-spacing: -1px;
-    }
-    .bal-sub { font-size: 12px; color: #94a3b8; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .bal-amount { font-size: 40px; font-weight: 800; color: #22c55e; line-height: 1.1; margin: 4px 0 8px 0; }
+    .bal-sub { font-size: 12px; color: #94a3b8; display: flex; flex-wrap: wrap; gap: 10px; }
     .win-badge { background: #232730; color: #e2e8f0; padding: 2px 8px; border-radius: 6px; font-weight: 700; }
-
     .section-card {
         background: #14171d; border: 1px solid #232832; border-radius: 18px;
         padding: 16px; margin-bottom: 14px;
@@ -172,10 +164,7 @@ st.markdown("""
     .mini-pct { font-size: 16px; font-weight: 800; color: #22c55e; }
     .mini-pct.warn { color: #f87171; }
     .mini-pnl { font-size: 10px; color: #94a3b8; font-family: monospace; }
-
-    .chat-wrap {
-        background: #14171d; border: 1px solid #232832; border-radius: 18px; padding: 14px;
-    }
+    .chat-wrap { background: #14171d; border: 1px solid #232832; border-radius: 18px; padding: 14px; }
     .chat-bubble {
         background: #1c2029; border-left: 3px solid #f97316; border-radius: 10px;
         padding: 8px 11px; margin-bottom: 8px; font-family: monospace;
@@ -184,17 +173,15 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# ========== TOP PILL ==========
 pnl_cls = "pill-pos" if net_pnl >= 0 else "pill-neg"
 st.markdown(
     f'<div class="top-pill-bar"><div class="top-pill">'
-    f'<span>⚔️ WAR ROOM v3</span>'
+    f'<span>⚔️ WAR ROOM v3.1</span>'
     f'<span class="{pnl_cls}">{"+" if net_pnl >= 0 else ""}${net_pnl:.2f}</span>'
     f'</div></div>',
     unsafe_allow_html=True
 )
 
-# ========== HERO ==========
 status_text = "● LIVE (4m)" if is_active else "● PAUSED"
 pill_cls = "live-pill" if is_active else "live-pill paused"
 pnl_color = "#22c55e" if net_pnl >= 0 else "#f87171"
@@ -203,8 +190,8 @@ growth_color = "#22c55e" if growth_pct >= 0 else "#f87171"
 st.markdown(
     f'<div class="hero-card">'
     f'<div class="hero-header">'
-    f'<div><div class="bot-title">War Room Bot v3</div>'
-    f'<div class="terminal-badge">R_50 • 5m RISE/FALL • MAX $0.35</div></div>'
+    f'<div><div class="bot-title">War Room Bot v3.1</div>'
+    f'<div class="terminal-badge">R_50 • 5m RISE/FALL • $0.35 STAKE</div></div>'
     f'<div class="{pill_cls}">{status_text}</div>'
     f'</div>'
     f'<div class="bal-label">DEMO BALANCE • {len(live_contracts)} OPEN</div>'
@@ -213,13 +200,11 @@ st.markdown(
     f'<span style="color:{pnl_color};font-weight:700;">{"+" if net_pnl >= 0 else ""}${net_pnl:.2f}</span>'
     f'<span style="color:{growth_color};font-weight:700;">{growth_pct:+.1f}%</span>'
     f'<span>Gate ≥ {min_score}</span>'
-    f'<span class="win-badge">{trades_today}/28 today • {win_rate}% win</span>'
-    f'</div>'
-    f'</div>',
+    f'<span class="win-badge">{trades_today}/40 today • {win_rate}% win</span>'
+    f'</div></div>',
     unsafe_allow_html=True
 )
 
-# ========== STATS GRID ==========
 st.markdown(
     f'<div class="section-card">'
     f'<div class="section-header"><span>R_50 Performance</span><span style="color:#94a3b8;font-size:11px;">5m CALL/PUT</span></div>'
@@ -227,9 +212,9 @@ st.markdown(
     f'<div class="mini-card"><div class="mini-sym">Wins / Losses</div>'
     f'<div class="mini-pct">{total_wins}W / {total_losses}L</div>'
     f'<div class="mini-pnl">Win rate {win_rate}%</div></div>'
-    f'<div class="mini-card"><div class="mini-sym">Current Stake</div>'
+    f'<div class="mini-card"><div class="mini-sym">Stake</div>'
     f'<div class="mini-pct">${current_stake:.2f}</div>'
-    f'<div class="mini-pnl">Max $0.35</div></div>'
+    f'<div class="mini-pnl">Fixed (min Rise/Fall)</div></div>'
     f'<div class="mini-card"><div class="mini-sym">Win Streak</div>'
     f'<div class="mini-pct">{consec_wins}</div>'
     f'<div class="mini-pnl">Loss streak {consec_losses}</div></div>'
@@ -240,7 +225,6 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-# ========== RECENT CLOSED ==========
 closed = mem.get("closed_trades", [])[-6:][::-1]
 if closed:
     items = []
@@ -257,17 +241,14 @@ if closed:
     st.markdown(
         '<div class="section-card">'
         '<div class="section-header"><span>Recent Closed</span><span style="color:#94a3b8;font-size:11px;">Latest 6</span></div>'
-        f'<div class="trade-grid">{"".join(items)}</div>'
-        '</div>',
+        f'<div class="trade-grid">{"".join(items)}</div></div>',
         unsafe_allow_html=True
     )
 
-# ========== LIVE FEED ==========
 logs = mem.get("recent_logs", [])[-8:][::-1]
 bubbles = [
     f'<div class="chat-bubble" style="border-left-color:#22c55e;">'
-    f'<b>🛡️ Risk:</b> R_50 only • 5m Rise/Fall • Stake ${current_stake:.2f} (max $0.35) • '
-    f'Gate ≥ {min_score} • No revenge sizing'
+    f'<b>🛡️ Risk:</b> R_50 only • 5m Rise/Fall • Stake $0.35 fixed • Gate ≥ {min_score} • Active mode'
     f'</div>'
 ]
 for line in logs:
@@ -275,11 +256,8 @@ for line in logs:
 
 st.markdown(
     '<div class="chat-wrap">'
-    '<div style="font-size:12px;font-weight:700;margin-bottom:10px;color:#cbd5e1;">'
-    '🤖 War Room Live Feed'
-    '</div>'
-    f'{"".join(bubbles)}'
-    '</div>',
+    '<div style="font-size:12px;font-weight:700;margin-bottom:10px;color:#cbd5e1;">🤖 War Room Live Feed</div>'
+    f'{"".join(bubbles)}</div>',
     unsafe_allow_html=True
 )
 
