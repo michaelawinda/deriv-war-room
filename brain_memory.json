@@ -671,6 +671,17 @@
         "momentum": 1,
         "score": 91
       }
+    },
+    "22531448979": {
+      "direction": "CALL",
+      "stake": 25.0,
+      "features": {
+        "adx": 21.9,
+        "efficiency": 0.255,
+        "rsi": 58.3,
+        "momentum": 1,
+        "score": 87
+      }
     }
   },
   "last_loss_utc": null,
@@ -678,7 +689,7 @@
   "consecutive_wins": 0,
   "daily_trades": {
     "2026-12-01": 35,
-    "2026-12-02": 26
+    "2026-12-02": 27
   },
   "daily_start_balance": {
     "2026-12-01": 9998.11,
@@ -699,9 +710,6 @@
   },
   "closed_trades": [],
   "recent_logs": [
-    "[06:05 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BULLISH ADX 28.7 Eff 0.214 RSI 61.2 Mom 1 | 15m BULLISH | 2h BEARISH",
-    "[06:10 UTC] Connected | DOT92286262 | Bal $9991.36 | Stake $25.00 | Day -0.0%",
-    "[06:10 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BULLISH ADX 29.8 Eff 0.089 RSI 62.3 Mom 1 | 15m BULLISH | 2h BEARISH",
     "[06:15 UTC] Connected | DOT92286262 | Bal $9991.36 | Stake $25.00 | Day -0.0%",
     "[06:15 UTC] R_50 Score 0/58 (NO_15M_ALIGN) | 5m BEARISH ADX 27.4 Eff 0.059 RSI 53.4 Mom -1 | 15m BULLISH | 2h BEARISH",
     "[06:20 UTC] Connected | DOT92286262 | Bal $9991.36 | Stake $25.00 | Day -0.0%",
@@ -778,7 +786,10 @@
     "[09:00 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BULLISH ADX 20.4 Eff 0.075 RSI 60.8 Mom 1 | 15m BULLISH | 2h BULLISH",
     "[09:05 UTC] Connected | DOT92286262 | Bal $9982.63 | Stake $25.00 | Day -0.1%",
     "[09:05 UTC] R_50 Score 91/58 (BULLISH) | 5m BULLISH ADX 21.7 Eff 0.278 RSI 65.3 Mom 1 | 15m BULLISH | 2h BULLISH",
-    "[09:05 UTC] EXECUTED CALL R_50 | $25.0 | Score 91"
+    "[09:05 UTC] EXECUTED CALL R_50 | $25.0 | Score 91",
+    "[09:10 UTC] Connected | DOT92286262 | Bal $9957.63 | Stake $25.00 | Day -0.4%",
+    "[09:10 UTC] R_50 Score 87/58 (BULLISH) | 5m BULLISH ADX 21.9 Eff 0.255 RSI 58.3 Mom 1 | 15m BULLISH | 2h BULLISH",
+    "[09:10 UTC] EXECUTED CALL R_50 | $25.0 | Score 87"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
