@@ -726,6 +726,17 @@
         "momentum": -1,
         "score": 78
       }
+    },
+    "22556725519": {
+      "direction": "PUT",
+      "stake": 25.0,
+      "features": {
+        "adx": 14.1,
+        "efficiency": 0.419,
+        "rsi": 40.7,
+        "momentum": -1,
+        "score": 91
+      }
     }
   },
   "last_loss_utc": null,
@@ -733,7 +744,7 @@
   "consecutive_wins": 0,
   "daily_trades": {
     "2026-12-01": 35,
-    "2026-12-02": 31
+    "2026-12-02": 32
   },
   "daily_start_balance": {
     "2026-12-01": 9998.11,
@@ -754,9 +765,6 @@
   },
   "closed_trades": [],
   "recent_logs": [
-    "[10:55 UTC] R_50 Score 91/58 (BULLISH) | 5m BULLISH ADX 19.0 Eff 0.263 RSI 60.2 Mom 1 | 15m BULLISH | 2h BULLISH",
-    "[10:55 UTC] EXECUTED CALL R_50 | $25.0 | Score 91",
-    "[11:00 UTC] Connected | DOT92286262 | Bal $9882.63 | Stake $25.00 | Day -1.1%",
     "[11:00 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BULLISH ADX 18.5 Eff 0.171 RSI 58.7 Mom 1 | 15m BULLISH | 2h BULLISH",
     "[11:05 UTC] Connected | DOT92286262 | Bal $9882.63 | Stake $25.00 | Day -1.1%",
     "[11:05 UTC] R_50 Score 0/58 (MIXED) | 5m MIXED ADX 18.1 Eff 0.063 RSI 55.3 Mom -1 | 15m BULLISH | 2h BULLISH",
@@ -833,7 +841,10 @@
     "[14:00 UTC] Connected | DOT92286262 | Bal $9832.63 | Stake $25.00 | Day -1.6%",
     "[14:00 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BULLISH ADX 13.9 Eff 0.103 RSI 49.9 Mom 1 | 15m MIXED | 2h BULLISH",
     "[14:05 UTC] Connected | DOT92286262 | Bal $9832.63 | Stake $25.00 | Day -1.6%",
-    "[14:05 UTC] R_50 Score 0/58 (MIXED) | 5m MIXED ADX 12.9 Eff 0.085 RSI 47.6 Mom 1 | 15m BEARISH | 2h BULLISH"
+    "[14:05 UTC] R_50 Score 0/58 (MIXED) | 5m MIXED ADX 12.9 Eff 0.085 RSI 47.6 Mom 1 | 15m BEARISH | 2h BULLISH",
+    "[14:10 UTC] Connected | DOT92286262 | Bal $9832.63 | Stake $25.00 | Day -1.6%",
+    "[14:10 UTC] R_50 Score 91/58 (BEARISH) | 5m BEARISH ADX 14.1 Eff 0.419 RSI 40.7 Mom -1 | 15m BEARISH | 2h BEARISH",
+    "[14:10 UTC] EXECUTED PUT R_50 | $25.0 | Score 91"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
