@@ -693,6 +693,17 @@
         "momentum": 1,
         "score": 96
       }
+    },
+    "22540008179": {
+      "direction": "CALL",
+      "stake": 25.0,
+      "features": {
+        "adx": 19.0,
+        "efficiency": 0.263,
+        "rsi": 60.2,
+        "momentum": 1,
+        "score": 91
+      }
     }
   },
   "last_loss_utc": null,
@@ -700,7 +711,7 @@
   "consecutive_wins": 0,
   "daily_trades": {
     "2026-12-01": 35,
-    "2026-12-02": 28
+    "2026-12-02": 29
   },
   "daily_start_balance": {
     "2026-12-01": 9998.11,
@@ -721,9 +732,6 @@
   },
   "closed_trades": [],
   "recent_logs": [
-    "[07:50 UTC] Position already open \u2192 waiting",
-    "[07:55 UTC] Connected | DOT92286262 | Bal $9985.58 | Stake $25.00 | Day -0.1%",
-    "[07:55 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BEARISH ADX 23.8 Eff 0.061 RSI 51.5 Mom -1 | 15m MIXED | 2h BEARISH",
     "[08:00 UTC] Connected | DOT92286262 | Bal $9985.58 | Stake $25.00 | Day -0.1%",
     "[08:00 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BEARISH ADX 22.8 Eff 0.07 RSI 54.3 Mom -1 | 15m MIXED | 2h BULLISH",
     "[08:05 UTC] Connected | DOT92286262 | Bal $9985.58 | Stake $25.00 | Day -0.1%",
@@ -800,7 +808,10 @@
     "[10:45 UTC] Connected | DOT92286262 | Bal $9907.63 | Stake $25.00 | Day -0.9%",
     "[10:45 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BULLISH ADX 17.0 Eff 0.077 RSI 57.6 Mom 1 | 15m BULLISH | 2h BULLISH",
     "[10:50 UTC] Connected | DOT92286262 | Bal $9907.63 | Stake $25.00 | Day -0.9%",
-    "[10:50 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BULLISH ADX 17.5 Eff 0.149 RSI 59.8 Mom 1 | 15m BULLISH | 2h BULLISH"
+    "[10:50 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BULLISH ADX 17.5 Eff 0.149 RSI 59.8 Mom 1 | 15m BULLISH | 2h BULLISH",
+    "[10:55 UTC] Connected | DOT92286262 | Bal $9907.63 | Stake $25.00 | Day -0.9%",
+    "[10:55 UTC] R_50 Score 91/58 (BULLISH) | 5m BULLISH ADX 19.0 Eff 0.263 RSI 60.2 Mom 1 | 15m BULLISH | 2h BULLISH",
+    "[10:55 UTC] EXECUTED CALL R_50 | $25.0 | Score 91"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
