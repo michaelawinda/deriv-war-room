@@ -528,6 +528,17 @@
         "momentum": -1,
         "score": 98
       }
+    },
+    "22514004359": {
+      "direction": "CALL",
+      "stake": 25.0,
+      "features": {
+        "adx": 29.2,
+        "efficiency": 0.399,
+        "rsi": 56.0,
+        "momentum": 1,
+        "score": 95
+      }
     }
   },
   "last_loss_utc": null,
@@ -535,7 +546,7 @@
   "consecutive_wins": 0,
   "daily_trades": {
     "2026-12-01": 35,
-    "2026-12-02": 13
+    "2026-12-02": 14
   },
   "daily_start_balance": {
     "2026-12-01": 9998.11,
@@ -556,9 +567,6 @@
   },
   "closed_trades": [],
   "recent_logs": [
-    "[02:00 UTC] R_50 Score 94/58 (BEARISH) | 5m BEARISH ADX 26.6 Eff 0.633 RSI 28.7 Mom -1 | 15m BEARISH | 2h BEARISH",
-    "[02:00 UTC] EXECUTED PUT R_50 | $25.0 | Score 94",
-    "[02:05 UTC] Connected | DOT92286262 | Bal $10052.98 | Stake $25.00 | Day +0.6%",
     "[02:05 UTC] Position already open \u2192 waiting",
     "[02:10 UTC] Connected | DOT92286262 | Bal $10052.98 | Stake $25.00 | Day +0.6%",
     "[02:10 UTC] R_50 Score 0/58 (MIXED) | 5m MIXED ADX 28.2 Eff 0.46 RSI 37.2 Mom 1 | 15m BEARISH | 2h BEARISH",
@@ -635,7 +643,10 @@
     "[05:00 UTC] Connected | DOT92286262 | Bal $10000.03 | Stake $25.00 | Day +0.0%",
     "[05:00 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BULLISH ADX 33.3 Eff 0.172 RSI 52.4 Mom 1 | 15m BULLISH | 2h BEARISH",
     "[05:05 UTC] Connected | DOT92286262 | Bal $10000.03 | Stake $25.00 | Day +0.0%",
-    "[05:05 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BULLISH ADX 31.0 Eff 0.149 RSI 55.6 Mom 1 | 15m BULLISH | 2h BEARISH"
+    "[05:05 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BULLISH ADX 31.0 Eff 0.149 RSI 55.6 Mom 1 | 15m BULLISH | 2h BEARISH",
+    "[05:10 UTC] Connected | DOT92286262 | Bal $10000.03 | Stake $25.00 | Day +0.0%",
+    "[05:10 UTC] R_50 Score 95/58 (BULLISH) | 5m BULLISH ADX 29.2 Eff 0.399 RSI 56.0 Mom 1 | 15m BULLISH | 2h BEARISH",
+    "[05:10 UTC] EXECUTED CALL R_50 | $25.0 | Score 95"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
