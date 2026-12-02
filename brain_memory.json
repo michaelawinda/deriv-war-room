@@ -682,6 +682,17 @@
         "momentum": 1,
         "score": 87
       }
+    },
+    "22533034379": {
+      "direction": "CALL",
+      "stake": 25.0,
+      "features": {
+        "adx": 19.1,
+        "efficiency": 0.461,
+        "rsi": 59.4,
+        "momentum": 1,
+        "score": 96
+      }
     }
   },
   "last_loss_utc": null,
@@ -689,7 +700,7 @@
   "consecutive_wins": 0,
   "daily_trades": {
     "2026-12-01": 35,
-    "2026-12-02": 27
+    "2026-12-02": 28
   },
   "daily_start_balance": {
     "2026-12-01": 9998.11,
@@ -710,9 +721,6 @@
   },
   "closed_trades": [],
   "recent_logs": [
-    "[06:30 UTC] Connected | DOT92286262 | Bal $9991.36 | Stake $25.00 | Day -0.0%",
-    "[06:30 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BEARISH ADX 24.6 Eff 0.189 RSI 48.4 Mom -1 | 15m BEARISH | 2h BEARISH",
-    "[06:35 UTC] Connected | DOT92286262 | Bal $9991.36 | Stake $25.00 | Day -0.0%",
     "[06:35 UTC] R_50 Score 86/58 (BEARISH) | 5m BEARISH ADX 23.5 Eff 0.26 RSI 50.9 Mom -1 | 15m MIXED | 2h BEARISH",
     "[06:35 UTC] EXECUTED PUT R_50 | $25.0 | Score 86",
     "[06:40 UTC] Connected | DOT92286262 | Bal $9966.36 | Stake $25.00 | Day -0.3%",
@@ -789,7 +797,10 @@
     "[09:20 UTC] Connected | DOT92286262 | Bal $9932.63 | Stake $25.00 | Day -0.6%",
     "[09:20 UTC] R_50 Score 0/58 (MIXED) | 5m MIXED ADX 18.8 Eff 0.417 RSI 55.6 Mom -1 | 15m BULLISH | 2h BULLISH",
     "[09:25 UTC] Connected | DOT92286262 | Bal $9932.63 | Stake $25.00 | Day -0.6%",
-    "[09:25 UTC] R_50 Score 0/58 (MIXED) | 5m MIXED ADX 19.4 Eff 0.308 RSI 55.5 Mom -1 | 15m BULLISH | 2h BULLISH"
+    "[09:25 UTC] R_50 Score 0/58 (MIXED) | 5m MIXED ADX 19.4 Eff 0.308 RSI 55.5 Mom -1 | 15m BULLISH | 2h BULLISH",
+    "[09:30 UTC] Connected | DOT92286262 | Bal $9932.63 | Stake $25.00 | Day -0.6%",
+    "[09:30 UTC] R_50 Score 96/58 (BULLISH) | 5m BULLISH ADX 19.1 Eff 0.461 RSI 59.4 Mom 1 | 15m BULLISH | 2h BULLISH",
+    "[09:30 UTC] EXECUTED CALL R_50 | $25.0 | Score 96"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
