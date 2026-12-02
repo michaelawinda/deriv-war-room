@@ -394,7 +394,8 @@
     "2026-12-01": 35
   },
   "daily_start_balance": {
-    "2026-12-01": 9998.11
+    "2026-12-01": 9998.11,
+    "2026-12-02": 9995.5
   },
   "min_score": 58,
   "current_stake": 0.35,
@@ -411,8 +412,6 @@
   },
   "closed_trades": [],
   "recent_logs": [
-    "[20:45 UTC] Connected | DOT92286262 | Bal $9951.28 | Stake $25.00 | Day -0.5%",
-    "[20:45 UTC] Position already open \u2192 waiting",
     "[20:50 UTC] Connected | DOT92286262 | Bal $9998.39 | Stake $25.00 | Day +0.0%",
     "[20:50 UTC] R_50 Score 94/58 (BULLISH) | 5m BULLISH ADX 59.8 Eff 0.691 RSI 81.8 Mom 1 | 15m BULLISH | 2h BULLISH",
     "[20:50 UTC] EXECUTED CALL R_50 | $25.0 | Score 94",
@@ -490,7 +489,9 @@
     "[23:50 UTC] Connected | DOT92286262 | Bal $9995.50 | Stake $25.00 | Day -0.0%",
     "[23:50 UTC] Daily trade limit reached",
     "[23:55 UTC] Connected | DOT92286262 | Bal $9995.50 | Stake $25.00 | Day -0.0%",
-    "[23:55 UTC] Daily trade limit reached"
+    "[23:55 UTC] Daily trade limit reached",
+    "[00:00 UTC] Connected | DOT92286262 | Bal $9995.50 | Stake $25.00 | Day +0.0%",
+    "[00:00 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BULLISH ADX 31.1 Eff 0.119 RSI 48.3 Mom 1 | 15m MIXED | 2h BULLISH"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
