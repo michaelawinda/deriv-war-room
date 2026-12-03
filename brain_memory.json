@@ -1086,8 +1086,6 @@
   },
   "closed_trades": [],
   "recent_logs": [
-    "[04:45 UTC] R_50 Score 0/58 (MIXED) | 5m MIXED ADX 15.9 Eff 0.223 RSI 54.7 Mom -1 | 15m BULLISH | 2h BULLISH",
-    "[04:50 UTC] Connected | DOT92286262 | Bal $9750.48 | Stake $25.00 | Day -1.2%",
     "[04:50 UTC] R_50 Score 91/58 (BULLISH) | 5m BULLISH ADX 15.0 Eff 0.337 RSI 59.5 Mom 1 | 15m BULLISH | 2h BULLISH",
     "[04:50 UTC] EXECUTED CALL R_50 | $25.0 | Score 91",
     "[04:55 UTC] Connected | DOT92286262 | Bal $9725.48 | Stake $25.00 | Day -1.5%",
@@ -1165,7 +1163,9 @@
     "[07:45 UTC] ERROR: Accounts lookup failed (400): {\"errors\":{\"code\":\"BadRequest\",\"message\":\"Something wrong with the Binary Options API\",\"status\":400},\"meta\":{\"endpoint\":\"/api:MuMtGTt2/options/accounts\",\"method\":\"GET\",\"timing\":13}}",
     "[07:50 UTC] Connected | DOT92286262 | Bal $9672.59 | Stake $25.00 | Day -2.0%",
     "[07:50 UTC] R_50 Score 91/58 (BEARISH) | 5m BEARISH ADX 17.2 Eff 0.599 RSI 39.4 Mom -1 | 15m BEARISH | 2h BEARISH",
-    "[07:50 UTC] EXECUTED PUT R_50 | $25.0 | Score 91"
+    "[07:50 UTC] EXECUTED PUT R_50 | $25.0 | Score 91",
+    "[07:55 UTC] Connected | DOT92286262 | Bal $9647.59 | Stake $25.00 | Day -2.3%",
+    "[07:55 UTC] Position already open \u2192 waiting"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
