@@ -770,6 +770,17 @@
         "momentum": -1,
         "score": 91
       }
+    },
+    "22603723919": {
+      "direction": "CALL",
+      "stake": 25.0,
+      "features": {
+        "adx": 18.8,
+        "efficiency": 0.471,
+        "rsi": 66.7,
+        "momentum": 1,
+        "score": 96
+      }
     }
   },
   "last_loss_utc": null,
@@ -777,11 +788,13 @@
   "consecutive_wins": 0,
   "daily_trades": {
     "2026-12-01": 35,
-    "2026-12-02": 35
+    "2026-12-02": 35,
+    "2026-12-03": 1
   },
   "daily_start_balance": {
     "2026-12-01": 9998.11,
-    "2026-12-02": 9995.5
+    "2026-12-02": 9995.5,
+    "2026-12-03": 9873.78
   },
   "min_score": 58,
   "current_stake": 0.35,
@@ -798,9 +811,6 @@
   },
   "closed_trades": [],
   "recent_logs": [
-    "[20:40 UTC] Connected | DOT92286262 | Bal $9873.78 | Stake $25.00 | Day -1.2%",
-    "[20:40 UTC] Daily trade limit reached",
-    "[20:45 UTC] Connected | DOT92286262 | Bal $9873.78 | Stake $25.00 | Day -1.2%",
     "[20:45 UTC] Daily trade limit reached",
     "[20:50 UTC] Connected | DOT92286262 | Bal $9873.78 | Stake $25.00 | Day -1.2%",
     "[20:50 UTC] Daily trade limit reached",
@@ -877,7 +887,10 @@
     "[23:50 UTC] Connected | DOT92286262 | Bal $9873.78 | Stake $25.00 | Day -1.2%",
     "[23:50 UTC] Daily trade limit reached",
     "[23:55 UTC] Connected | DOT92286262 | Bal $9873.78 | Stake $25.00 | Day -1.2%",
-    "[23:55 UTC] Daily trade limit reached"
+    "[23:55 UTC] Daily trade limit reached",
+    "[00:00 UTC] Connected | DOT92286262 | Bal $9873.78 | Stake $25.00 | Day +0.0%",
+    "[00:00 UTC] R_50 Score 96/58 (BULLISH) | 5m BULLISH ADX 18.8 Eff 0.471 RSI 66.7 Mom 1 | 15m BULLISH | 2h BULLISH",
+    "[00:00 UTC] EXECUTED CALL R_50 | $25.0 | Score 96"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
