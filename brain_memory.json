@@ -855,8 +855,6 @@
   },
   "closed_trades": [],
   "recent_logs": [
-    "[21:45 UTC] Daily trade limit reached",
-    "[21:50 UTC] Connected | DOT92286262 | Bal $9873.78 | Stake $25.00 | Day -1.2%",
     "[21:50 UTC] Daily trade limit reached",
     "[21:55 UTC] Connected | DOT92286262 | Bal $9873.78 | Stake $25.00 | Day -1.2%",
     "[21:55 UTC] Daily trade limit reached",
@@ -934,7 +932,9 @@
     "[00:45 UTC] EXECUTED CALL R_50 | $25.0 | Score 93",
     "[00:50 UTC] Connected | DOT92286262 | Bal $9820.89 | Stake $25.00 | Day -0.5%",
     "[00:50 UTC] R_50 Score 100/58 (BULLISH) | 5m BULLISH ADX 29.4 Eff 0.355 RSI 65.7 Mom 1 | 15m BULLISH | 2h BULLISH",
-    "[00:50 UTC] EXECUTED CALL R_50 | $25.0 | Score 100"
+    "[00:50 UTC] EXECUTED CALL R_50 | $25.0 | Score 100",
+    "[00:55 UTC] Connected | DOT92286262 | Bal $9795.89 | Stake $25.00 | Day -0.8%",
+    "[00:55 UTC] Position already open \u2192 waiting"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
