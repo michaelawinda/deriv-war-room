@@ -946,6 +946,17 @@
         "momentum": -1,
         "score": 83
       }
+    },
+    "22617468239": {
+      "direction": "CALL",
+      "stake": 25.0,
+      "features": {
+        "adx": 20.1,
+        "efficiency": 0.259,
+        "rsi": 48.0,
+        "momentum": 1,
+        "score": 69
+      }
     }
   },
   "last_loss_utc": null,
@@ -954,7 +965,7 @@
   "daily_trades": {
     "2026-12-01": 35,
     "2026-12-02": 35,
-    "2026-12-03": 16
+    "2026-12-03": 17
   },
   "daily_start_balance": {
     "2026-12-01": 9998.11,
@@ -976,9 +987,6 @@
   },
   "closed_trades": [],
   "recent_logs": [
-    "[01:10 UTC] Connected | DOT92286262 | Bal $9818.00 | Stake $25.00 | Day -0.6%",
-    "[01:10 UTC] R_50 Score 100/58 (BULLISH) | 5m BULLISH ADX 34.4 Eff 0.347 RSI 65.9 Mom 1 | 15m BULLISH | 2h BULLISH",
-    "[01:10 UTC] EXECUTED CALL R_50 | $25.0 | Score 100",
     "[01:15 UTC] Connected | DOT92286262 | Bal $9793.00 | Stake $25.00 | Day -0.8%",
     "[01:15 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BEARISH ADX 33.4 Eff 0.022 RSI 57.0 Mom -1 | 15m MIXED | 2h BULLISH",
     "[01:20 UTC] Connected | DOT92286262 | Bal $9793.00 | Stake $25.00 | Day -0.8%",
@@ -1055,7 +1063,10 @@
     "[03:55 UTC] Connected | DOT92286262 | Bal $9709.15 | Stake $25.00 | Day -1.7%",
     "[03:55 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BULLISH ADX 21.6 Eff 0.066 RSI 45.0 Mom 1 | 15m MIXED | 2h MIXED",
     "[04:00 UTC] Connected | DOT92286262 | Bal $9709.15 | Stake $25.00 | Day -1.7%",
-    "[04:00 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BULLISH ADX 21.1 Eff 0.16 RSI 44.8 Mom 1 | 15m MIXED | 2h MIXED"
+    "[04:00 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BULLISH ADX 21.1 Eff 0.16 RSI 44.8 Mom 1 | 15m MIXED | 2h MIXED",
+    "[04:05 UTC] Connected | DOT92286262 | Bal $9709.15 | Stake $25.00 | Day -1.7%",
+    "[04:05 UTC] R_50 Score 69/58 (BULLISH) | 5m BULLISH ADX 20.1 Eff 0.259 RSI 48.0 Mom 1 | 15m MIXED | 2h MIXED",
+    "[04:05 UTC] EXECUTED CALL R_50 | $25.0 | Score 69"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
