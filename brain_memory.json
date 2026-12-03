@@ -1023,6 +1023,17 @@
         "momentum": 1,
         "score": 91
       }
+    },
+    "22631185819": {
+      "direction": "PUT",
+      "stake": 25.0,
+      "features": {
+        "adx": 16.3,
+        "efficiency": 0.264,
+        "rsi": 40.9,
+        "momentum": -1,
+        "score": 86
+      }
     }
   },
   "last_loss_utc": null,
@@ -1031,7 +1042,7 @@
   "daily_trades": {
     "2026-12-01": 35,
     "2026-12-02": 35,
-    "2026-12-03": 23
+    "2026-12-03": 24
   },
   "daily_start_balance": {
     "2026-12-01": 9998.11,
@@ -1053,9 +1064,6 @@
   },
   "closed_trades": [],
   "recent_logs": [
-    "[04:20 UTC] Connected | DOT92286262 | Bal $9731.26 | Stake $25.00 | Day -1.4%",
-    "[04:20 UTC] R_50 Score 80/58 (BULLISH) | 5m BULLISH ADX 16.7 Eff 0.299 RSI 50.0 Mom 1 | 15m BULLISH | 2h MIXED",
-    "[04:20 UTC] EXECUTED CALL R_50 | $25.0 | Score 80",
     "[04:25 UTC] Connected | DOT92286262 | Bal $9753.37 | Stake $25.00 | Day -1.2%",
     "[04:25 UTC] R_50 Score 85/58 (BULLISH) | 5m BULLISH ADX 16.3 Eff 0.376 RSI 56.0 Mom 1 | 15m BULLISH | 2h MIXED",
     "[04:25 UTC] EXECUTED CALL R_50 | $25.0 | Score 85",
@@ -1132,7 +1140,10 @@
     "[07:15 UTC] Connected | DOT92286262 | Bal $9722.59 | Stake $25.00 | Day -1.5%",
     "[07:15 UTC] R_50 Score 0/58 (NO_15M_ALIGN) | 5m BEARISH ADX 15.7 Eff 0.039 RSI 53.8 Mom -1 | 15m BULLISH | 2h BULLISH",
     "[07:20 UTC] Connected | DOT92286262 | Bal $9722.59 | Stake $25.00 | Day -1.5%",
-    "[07:20 UTC] R_50 Score 0/58 (NO_15M_ALIGN) | 5m BEARISH ADX 15.5 Eff 0.149 RSI 51.3 Mom -1 | 15m BULLISH | 2h BULLISH"
+    "[07:20 UTC] R_50 Score 0/58 (NO_15M_ALIGN) | 5m BEARISH ADX 15.5 Eff 0.149 RSI 51.3 Mom -1 | 15m BULLISH | 2h BULLISH",
+    "[07:25 UTC] Connected | DOT92286262 | Bal $9722.59 | Stake $25.00 | Day -1.5%",
+    "[07:25 UTC] R_50 Score 86/58 (BEARISH) | 5m BEARISH ADX 16.3 Eff 0.264 RSI 40.9 Mom -1 | 15m BEARISH | 2h BEARISH",
+    "[07:25 UTC] EXECUTED PUT R_50 | $25.0 | Score 86"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
