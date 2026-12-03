@@ -957,6 +957,17 @@
         "momentum": 1,
         "score": 69
       }
+    },
+    "22618324719": {
+      "direction": "CALL",
+      "stake": 25.0,
+      "features": {
+        "adx": 16.7,
+        "efficiency": 0.299,
+        "rsi": 50.0,
+        "momentum": 1,
+        "score": 80
+      }
     }
   },
   "last_loss_utc": null,
@@ -965,7 +976,7 @@
   "daily_trades": {
     "2026-12-01": 35,
     "2026-12-02": 35,
-    "2026-12-03": 17
+    "2026-12-03": 18
   },
   "daily_start_balance": {
     "2026-12-01": 9998.11,
@@ -987,9 +998,6 @@
   },
   "closed_trades": [],
   "recent_logs": [
-    "[01:25 UTC] Connected | DOT92286262 | Bal $9793.00 | Stake $25.00 | Day -0.8%",
-    "[01:25 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BEARISH ADX 28.0 Eff 0.107 RSI 49.5 Mom -1 | 15m BEARISH | 2h BULLISH",
-    "[01:30 UTC] Connected | DOT92286262 | Bal $9793.00 | Stake $25.00 | Day -0.8%",
     "[01:30 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BEARISH ADX 26.6 Eff 0.105 RSI 52.6 Mom -1 | 15m MIXED | 2h BULLISH",
     "[01:35 UTC] Connected | DOT92286262 | Bal $9793.00 | Stake $25.00 | Day -0.8%",
     "[01:35 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BULLISH ADX 27.7 Eff 0.088 RSI 60.7 Mom 1 | 15m BULLISH | 2h BULLISH",
@@ -1066,7 +1074,10 @@
     "[04:10 UTC] Connected | DOT92286262 | Bal $9684.15 | Stake $25.00 | Day -1.9%",
     "[04:10 UTC] Position already open \u2192 waiting",
     "[04:15 UTC] Connected | DOT92286262 | Bal $9731.26 | Stake $25.00 | Day -1.4%",
-    "[04:15 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BULLISH ADX 17.7 Eff 0.096 RSI 48.9 Mom 1 | 15m BULLISH | 2h MIXED"
+    "[04:15 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BULLISH ADX 17.7 Eff 0.096 RSI 48.9 Mom 1 | 15m BULLISH | 2h MIXED",
+    "[04:20 UTC] Connected | DOT92286262 | Bal $9731.26 | Stake $25.00 | Day -1.4%",
+    "[04:20 UTC] R_50 Score 80/58 (BULLISH) | 5m BULLISH ADX 16.7 Eff 0.299 RSI 50.0 Mom 1 | 15m BULLISH | 2h MIXED",
+    "[04:20 UTC] EXECUTED CALL R_50 | $25.0 | Score 80"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
