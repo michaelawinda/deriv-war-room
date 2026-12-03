@@ -968,6 +968,17 @@
         "momentum": 1,
         "score": 80
       }
+    },
+    "22618638639": {
+      "direction": "CALL",
+      "stake": 25.0,
+      "features": {
+        "adx": 16.3,
+        "efficiency": 0.376,
+        "rsi": 56.0,
+        "momentum": 1,
+        "score": 85
+      }
     }
   },
   "last_loss_utc": null,
@@ -976,7 +987,7 @@
   "daily_trades": {
     "2026-12-01": 35,
     "2026-12-02": 35,
-    "2026-12-03": 18
+    "2026-12-03": 19
   },
   "daily_start_balance": {
     "2026-12-01": 9998.11,
@@ -998,9 +1009,6 @@
   },
   "closed_trades": [],
   "recent_logs": [
-    "[01:30 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BEARISH ADX 26.6 Eff 0.105 RSI 52.6 Mom -1 | 15m MIXED | 2h BULLISH",
-    "[01:35 UTC] Connected | DOT92286262 | Bal $9793.00 | Stake $25.00 | Day -0.8%",
-    "[01:35 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BULLISH ADX 27.7 Eff 0.088 RSI 60.7 Mom 1 | 15m BULLISH | 2h BULLISH",
     "[01:40 UTC] Connected | DOT92286262 | Bal $9793.00 | Stake $25.00 | Day -0.8%",
     "[01:40 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BULLISH ADX 27.6 Eff 0.076 RSI 59.6 Mom 1 | 15m BULLISH | 2h BULLISH",
     "[01:45 UTC] Connected | DOT92286262 | Bal $9793.00 | Stake $25.00 | Day -0.8%",
@@ -1077,7 +1085,10 @@
     "[04:15 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BULLISH ADX 17.7 Eff 0.096 RSI 48.9 Mom 1 | 15m BULLISH | 2h MIXED",
     "[04:20 UTC] Connected | DOT92286262 | Bal $9731.26 | Stake $25.00 | Day -1.4%",
     "[04:20 UTC] R_50 Score 80/58 (BULLISH) | 5m BULLISH ADX 16.7 Eff 0.299 RSI 50.0 Mom 1 | 15m BULLISH | 2h MIXED",
-    "[04:20 UTC] EXECUTED CALL R_50 | $25.0 | Score 80"
+    "[04:20 UTC] EXECUTED CALL R_50 | $25.0 | Score 80",
+    "[04:25 UTC] Connected | DOT92286262 | Bal $9753.37 | Stake $25.00 | Day -1.2%",
+    "[04:25 UTC] R_50 Score 85/58 (BULLISH) | 5m BULLISH ADX 16.3 Eff 0.376 RSI 56.0 Mom 1 | 15m BULLISH | 2h MIXED",
+    "[04:25 UTC] EXECUTED CALL R_50 | $25.0 | Score 85"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
