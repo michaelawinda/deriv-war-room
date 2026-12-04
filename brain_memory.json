@@ -1463,6 +1463,17 @@
         "momentum": 1,
         "score": 100
       }
+    },
+    "22735461499": {
+      "direction": "PUT",
+      "stake": 25.0,
+      "features": {
+        "adx": 29.1,
+        "efficiency": 0.221,
+        "rsi": 54.0,
+        "momentum": -1,
+        "score": 74
+      }
     }
   },
   "last_loss_utc": "2026-12-04T06:45:22.668369+00:00",
@@ -1472,7 +1483,7 @@
     "2026-12-01": 35,
     "2026-12-02": 35,
     "2026-12-03": 35,
-    "2026-12-04": 29
+    "2026-12-04": 30
   },
   "daily_start_balance": {
     "2026-12-01": 9998.11,
@@ -1512,9 +1523,6 @@
     }
   ],
   "recent_logs": [
-    "[04:40 UTC] Connected | DOT92286262 | Bal $9631.53 | Stake $25.00 | Day +0.2%",
-    "[04:40 UTC] R_50 Score 0/58 (NO_15M_ALIGN) | 5m BULLISH ADX 36.9 Eff 0.13 RSI 40.9 Mom 1 | 15m BEARISH | 2h BEARISH",
-    "[04:45 UTC] Connected | DOT92286262 | Bal $9631.53 | Stake $25.00 | Day +0.2%",
     "[04:45 UTC] R_50 Score 0/58 (MIXED) | 5m MIXED ADX 35.8 Eff 0.03 RSI 38.9 Mom 1 | 15m BEARISH | 2h BEARISH",
     "[04:50 UTC] Connected | DOT92286262 | Bal $9631.53 | Stake $25.00 | Day +0.2%",
     "[04:50 UTC] R_50 Score 0/58 (MIXED) | 5m MIXED ADX 36.4 Eff 0.247 RSI 38.4 Mom 1 | 15m BEARISH | 2h BEARISH",
@@ -1591,7 +1599,10 @@
     "[07:20 UTC] Connected | DOT92286262 | Bal $9639.19 | Stake $25.00 | Day +0.3%",
     "[07:20 UTC] R_50 Score 0/60 (NO_15M_ALIGN) | 5m BEARISH ADX 31.7 Eff 0.077 RSI 57.7 Mom -1 | 15m BULLISH | 2h BULLISH",
     "[07:25 UTC] Connected | DOT92286262 | Bal $9639.19 | Stake $25.00 | Day +0.3%",
-    "[07:25 UTC] R_50 Score 0/60 (MIXED) | 5m MIXED ADX 31.1 Eff 0.014 RSI 58.4 Mom -1 | 15m BULLISH | 2h BULLISH"
+    "[07:25 UTC] R_50 Score 0/60 (MIXED) | 5m MIXED ADX 31.1 Eff 0.014 RSI 58.4 Mom -1 | 15m BULLISH | 2h BULLISH",
+    "[07:30 UTC] Connected | DOT92286262 | Bal $9639.19 | Stake $25.00 | Day +0.3%",
+    "[07:30 UTC] R_50 Score 74/60 (BEARISH) | 5m BEARISH ADX 29.1 Eff 0.221 RSI 54.0 Mom -1 | 15m MIXED | 2h BULLISH",
+    "[07:30 UTC] EXECUTED PUT R_50 | $25.0 | Score 74"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
