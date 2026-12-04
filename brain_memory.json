@@ -1331,6 +1331,17 @@
         "momentum": -1,
         "score": 94
       }
+    },
+    "22723495619": {
+      "direction": "PUT",
+      "stake": 25.0,
+      "features": {
+        "adx": 36.9,
+        "efficiency": 0.287,
+        "rsi": 36.8,
+        "momentum": -1,
+        "score": 93
+      }
     }
   },
   "last_loss_utc": null,
@@ -1340,7 +1351,7 @@
     "2026-12-01": 35,
     "2026-12-02": 35,
     "2026-12-03": 35,
-    "2026-12-04": 16
+    "2026-12-04": 17
   },
   "daily_start_balance": {
     "2026-12-01": 9998.11,
@@ -1363,9 +1374,6 @@
   },
   "closed_trades": [],
   "recent_logs": [
-    "[01:20 UTC] R_50 Score 0/58 (MIXED) | 5m MIXED ADX 14.2 Eff 0.242 RSI 54.4 Mom -1 | 15m BULLISH | 2h BEARISH",
-    "[01:25 UTC] Connected | DOT92286262 | Bal $9580.13 | Stake $25.00 | Day -0.3%",
-    "[01:25 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BULLISH ADX 12.8 Eff 0.473 RSI 59.5 Mom 1 | 15m BULLISH | 2h BEARISH",
     "[01:30 UTC] Connected | DOT92286262 | Bal $9580.13 | Stake $25.00 | Day -0.3%",
     "[01:30 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BEARISH ADX 12.8 Eff 0.021 RSI 48.0 Mom -1 | 15m BEARISH | 2h BEARISH",
     "[01:35 UTC] Connected | DOT92286262 | Bal $9580.13 | Stake $25.00 | Day -0.3%",
@@ -1442,7 +1450,10 @@
     "[04:05 UTC] Connected | DOT92286262 | Bal $9587.43 | Stake $25.00 | Day -0.2%",
     "[04:05 UTC] Position already open \u2192 waiting",
     "[04:10 UTC] Connected | DOT92286262 | Bal $9634.48 | Stake $25.00 | Day +0.2%",
-    "[04:10 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BEARISH ADX 35.6 Eff 0.186 RSI 33.3 Mom -1 | 15m BEARISH | 2h BEARISH"
+    "[04:10 UTC] R_50 Score 0/58 (WEAK_REGIME) | 5m BEARISH ADX 35.6 Eff 0.186 RSI 33.3 Mom -1 | 15m BEARISH | 2h BEARISH",
+    "[04:15 UTC] Connected | DOT92286262 | Bal $9634.48 | Stake $25.00 | Day +0.2%",
+    "[04:15 UTC] R_50 Score 93/58 (BEARISH) | 5m BEARISH ADX 36.9 Eff 0.287 RSI 36.8 Mom -1 | 15m BEARISH | 2h BEARISH",
+    "[04:15 UTC] EXECUTED PUT R_50 | $25.0 | Score 93"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
