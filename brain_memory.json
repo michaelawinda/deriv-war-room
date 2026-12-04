@@ -1168,7 +1168,8 @@
   "daily_start_balance": {
     "2026-12-01": 9998.11,
     "2026-12-02": 9995.5,
-    "2026-12-03": 9873.78
+    "2026-12-03": 9873.78,
+    "2026-12-04": 9610.97
   },
   "min_score": 58,
   "current_stake": 0.35,
@@ -1185,8 +1186,6 @@
   },
   "closed_trades": [],
   "recent_logs": [
-    "[20:40 UTC] Connected | DOT92286262 | Bal $9610.97 | Stake $25.00 | Day -2.7%",
-    "[20:40 UTC] Daily trade limit reached",
     "[20:45 UTC] Connected | DOT92286262 | Bal $9610.97 | Stake $25.00 | Day -2.7%",
     "[20:45 UTC] Daily trade limit reached",
     "[20:50 UTC] Connected | DOT92286262 | Bal $9610.97 | Stake $25.00 | Day -2.7%",
@@ -1264,7 +1263,9 @@
     "[23:50 UTC] Connected | DOT92286262 | Bal $9610.97 | Stake $25.00 | Day -2.7%",
     "[23:50 UTC] Daily trade limit reached",
     "[23:55 UTC] Connected | DOT92286262 | Bal $9610.97 | Stake $25.00 | Day -2.7%",
-    "[23:55 UTC] Daily trade limit reached"
+    "[23:55 UTC] Daily trade limit reached",
+    "[00:00 UTC] Connected | DOT92286262 | Bal $9610.97 | Stake $25.00 | Day +0.0%",
+    "[00:00 UTC] R_50 Score 0/58 (MIXED) | 5m MIXED ADX 18.0 Eff 0.35 RSI 43.5 Mom 1 | 15m BEARISH | 2h BEARISH"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
