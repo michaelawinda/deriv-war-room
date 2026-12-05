@@ -1595,6 +1595,17 @@
         "momentum": 1,
         "score": 75
       }
+    },
+    "22816474679": {
+      "direction": "PUT",
+      "stake": 25.0,
+      "features": {
+        "adx": 18.6,
+        "efficiency": 0.239,
+        "rsi": 42.7,
+        "momentum": -1,
+        "score": 79
+      }
     }
   },
   "last_loss_utc": "2026-12-04T06:45:22.668369+00:00",
@@ -1605,7 +1616,7 @@
     "2026-12-02": 35,
     "2026-12-03": 35,
     "2026-12-04": 35,
-    "2026-12-05": 6
+    "2026-12-05": 7
   },
   "daily_start_balance": {
     "2026-12-01": 9998.11,
@@ -1646,9 +1657,6 @@
     }
   ],
   "recent_logs": [
-    "[23:15 UTC] Connected | DOT92286262 | Bal $9583.41 | Stake $25.00 | Day -0.3%",
-    "[23:15 UTC] Daily trade limit reached",
-    "[23:20 UTC] Connected | DOT92286262 | Bal $9583.41 | Stake $25.00 | Day -0.3%",
     "[23:20 UTC] Daily trade limit reached",
     "[23:25 UTC] Connected | DOT92286262 | Bal $9583.41 | Stake $25.00 | Day -0.3%",
     "[23:25 UTC] Daily trade limit reached",
@@ -1725,7 +1733,10 @@
     "[02:05 UTC] Connected | DOT92286262 | Bal $9621.79 | Stake $25.00 | Day +0.4%",
     "[02:05 UTC] R_50 Score 0/60 (MIXED) | 5m MIXED ADX 17.7 Eff 0.302 RSI 44.3 Mom 1 | 15m BEARISH | 2h BULLISH",
     "[02:10 UTC] Connected | DOT92286262 | Bal $9621.79 | Stake $25.00 | Day +0.4%",
-    "[02:10 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BEARISH ADX 17.4 Eff 0.191 RSI 46.3 Mom -1 | 15m BEARISH | 2h BULLISH"
+    "[02:10 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BEARISH ADX 17.4 Eff 0.191 RSI 46.3 Mom -1 | 15m BEARISH | 2h BULLISH",
+    "[02:15 UTC] Connected | DOT92286262 | Bal $9621.79 | Stake $25.00 | Day +0.4%",
+    "[02:15 UTC] R_50 Score 79/60 (BEARISH) | 5m BEARISH ADX 18.6 Eff 0.239 RSI 42.7 Mom -1 | 15m BEARISH | 2h BULLISH",
+    "[02:15 UTC] EXECUTED PUT R_50 | $25.0 | Score 79"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
