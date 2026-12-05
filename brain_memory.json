@@ -1965,8 +1965,6 @@
     }
   ],
   "recent_logs": [
-    "[14:50 UTC] Connected | DOT92286262 | Bal $9603.14 | Stake $25.00 | Day +0.2%",
-    "[14:50 UTC] Daily trade limit reached",
     "[14:55 UTC] Connected | DOT92286262 | Bal $9603.14 | Stake $25.00 | Day +0.2%",
     "[14:55 UTC] Daily trade limit reached",
     "[15:00 UTC] Connected | DOT92286262 | Bal $9603.14 | Stake $25.00 | Day +0.2%",
@@ -2044,7 +2042,9 @@
     "[18:00 UTC] Connected | DOT92286262 | Bal $9603.14 | Stake $25.00 | Day +0.2%",
     "[18:00 UTC] Daily trade limit reached",
     "[18:05 UTC] Connected | DOT92286262 | Bal $9603.14 | Stake $25.00 | Day +0.2%",
-    "[18:05 UTC] Daily trade limit reached"
+    "[18:05 UTC] Daily trade limit reached",
+    "[18:10 UTC] Connected | DOT92286262 | Bal $9603.14 | Stake $25.00 | Day +0.2%",
+    "[18:10 UTC] Daily trade limit reached"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
