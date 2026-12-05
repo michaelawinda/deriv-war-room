@@ -1705,6 +1705,17 @@
         "momentum": 1,
         "score": 94
       }
+    },
+    "22826682659": {
+      "direction": "PUT",
+      "stake": 25.0,
+      "features": {
+        "adx": 16.8,
+        "efficiency": 0.271,
+        "rsi": 50.0,
+        "momentum": -1,
+        "score": 78
+      }
     }
   },
   "last_loss_utc": "2026-12-04T06:45:22.668369+00:00",
@@ -1715,7 +1726,7 @@
     "2026-12-02": 35,
     "2026-12-03": 35,
     "2026-12-04": 35,
-    "2026-12-05": 16
+    "2026-12-05": 17
   },
   "daily_start_balance": {
     "2026-12-01": 9998.11,
@@ -1756,9 +1767,6 @@
     }
   ],
   "recent_logs": [
-    "[02:35 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BULLISH ADX 16.1 Eff 0.105 RSI 51.2 Mom 1 | 15m BULLISH | 2h BULLISH",
-    "[02:40 UTC] Connected | DOT92286262 | Bal $9643.84 | Stake $25.00 | Day +0.6%",
-    "[02:40 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BULLISH ADX 16.2 Eff 0.138 RSI 50.7 Mom 1 | 15m BULLISH | 2h BULLISH",
     "[02:45 UTC] Connected | DOT92286262 | Bal $9643.84 | Stake $25.00 | Day +0.6%",
     "[02:45 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BEARISH ADX 15.1 Eff 0.097 RSI 46.8 Mom -1 | 15m BEARISH | 2h BULLISH",
     "[02:50 UTC] Connected | DOT92286262 | Bal $9643.84 | Stake $25.00 | Day +0.6%",
@@ -1835,7 +1843,10 @@
     "[05:25 UTC] Connected | DOT92286262 | Bal $9607.28 | Stake $25.00 | Day +0.2%",
     "[05:25 UTC] R_50 Score 0/60 (NO_15M_ALIGN) | 5m BEARISH ADX 18.4 Eff 0.108 RSI 55.3 Mom -1 | 15m BULLISH | 2h BULLISH",
     "[05:30 UTC] Connected | DOT92286262 | Bal $9607.28 | Stake $25.00 | Day +0.2%",
-    "[05:30 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BEARISH ADX 17.6 Eff 0.035 RSI 54.0 Mom -1 | 15m MIXED | 2h BULLISH"
+    "[05:30 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BEARISH ADX 17.6 Eff 0.035 RSI 54.0 Mom -1 | 15m MIXED | 2h BULLISH",
+    "[05:35 UTC] Connected | DOT92286262 | Bal $9607.28 | Stake $25.00 | Day +0.2%",
+    "[05:35 UTC] R_50 Score 78/60 (BEARISH) | 5m BEARISH ADX 16.8 Eff 0.271 RSI 50.0 Mom -1 | 15m BEARISH | 2h BULLISH",
+    "[05:35 UTC] EXECUTED PUT R_50 | $25.0 | Score 78"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
