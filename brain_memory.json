@@ -1804,6 +1804,17 @@
         "momentum": 1,
         "score": 82
       }
+    },
+    "22832834219": {
+      "direction": "CALL",
+      "stake": 25.0,
+      "features": {
+        "adx": 15.1,
+        "efficiency": 0.361,
+        "rsi": 58.1,
+        "momentum": 1,
+        "score": 91
+      }
     }
   },
   "last_loss_utc": "2026-12-04T06:45:22.668369+00:00",
@@ -1814,7 +1825,7 @@
     "2026-12-02": 35,
     "2026-12-03": 35,
     "2026-12-04": 35,
-    "2026-12-05": 25
+    "2026-12-05": 26
   },
   "daily_start_balance": {
     "2026-12-01": 9998.11,
@@ -1855,9 +1866,6 @@
     }
   ],
   "recent_logs": [
-    "[04:30 UTC] Connected | DOT92286262 | Bal $9635.17 | Stake $25.00 | Day +0.5%",
-    "[04:30 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BULLISH ADX 18.8 Eff 0.064 RSI 56.2 Mom 1 | 15m BULLISH | 2h BULLISH",
-    "[04:35 UTC] Connected | DOT92286262 | Bal $9635.17 | Stake $25.00 | Day +0.5%",
     "[04:35 UTC] R_50 Score 0/60 (MIXED) | 5m MIXED ADX 19.6 Eff 0.063 RSI 58.2 Mom -1 | 15m BULLISH | 2h BULLISH",
     "[04:40 UTC] Connected | DOT92286262 | Bal $9635.17 | Stake $25.00 | Day +0.5%",
     "[04:40 UTC] R_50 Score 91/60 (BULLISH) | 5m BULLISH ADX 20.4 Eff 0.272 RSI 60.0 Mom 1 | 15m BULLISH | 2h BULLISH",
@@ -1934,7 +1942,10 @@
     "[07:05 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BULLISH ADX 15.4 Eff 0.145 RSI 56.0 Mom 1 | 15m BULLISH | 2h MIXED",
     "[07:10 UTC] Connected | DOT92286262 | Bal $9548.43 | Stake $25.00 | Day -0.4%",
     "[07:10 UTC] R_50 Score 82/60 (BULLISH) | 5m BULLISH ADX 14.9 Eff 0.224 RSI 58.1 Mom 1 | 15m BULLISH | 2h BULLISH",
-    "[07:10 UTC] EXECUTED CALL R_50 | $25.0 | Score 82"
+    "[07:10 UTC] EXECUTED CALL R_50 | $25.0 | Score 82",
+    "[07:15 UTC] Connected | DOT92286262 | Bal $9523.43 | Stake $25.00 | Day -0.6%",
+    "[07:15 UTC] R_50 Score 91/60 (BULLISH) | 5m BULLISH ADX 15.1 Eff 0.361 RSI 58.1 Mom 1 | 15m BULLISH | 2h BULLISH",
+    "[07:15 UTC] EXECUTED CALL R_50 | $25.0 | Score 91"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
