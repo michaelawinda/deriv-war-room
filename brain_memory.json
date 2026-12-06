@@ -2231,8 +2231,6 @@
     }
   ],
   "recent_logs": [
-    "[03:10 UTC] Connected | DOT92286262 | Bal $9721.35 | Stake $25.00 | Day +1.2%",
-    "[03:10 UTC] R_50 Score 93/60 (BULLISH) | 5m BULLISH ADX 56.0 Eff 0.306 RSI 74.6 Mom 1 | 15m BULLISH | 2h BULLISH",
     "[03:10 UTC] EXECUTED CALL R_50 | $25.0 | Score 93",
     "[03:15 UTC] Connected | DOT92286262 | Bal $9743.46 | Stake $25.00 | Day +1.5%",
     "[03:15 UTC] R_50 Score 94/60 (BULLISH) | 5m BULLISH ADX 56.6 Eff 0.471 RSI 76.0 Mom 1 | 15m BULLISH | 2h BULLISH",
@@ -2310,7 +2308,9 @@
     "[06:00 UTC] R_50 Score 0/60 (NO_15M_ALIGN) | 5m BEARISH ADX 25.6 Eff 0.115 RSI 53.2 Mom -1 | 15m BULLISH | 2h BULLISH",
     "[06:05 UTC] Connected | DOT92286262 | Bal $9640.57 | Stake $25.00 | Day +0.4%",
     "[06:05 UTC] R_50 Score 90/60 (BEARISH) | 5m BEARISH ADX 24.5 Eff 0.273 RSI 40.0 Mom -1 | 15m BEARISH | 2h BULLISH",
-    "[06:05 UTC] EXECUTED PUT R_50 | $25.0 | Score 90"
+    "[06:05 UTC] EXECUTED PUT R_50 | $25.0 | Score 90",
+    "[06:10 UTC] Connected | DOT92286262 | Bal $9615.57 | Stake $25.00 | Day +0.1%",
+    "[06:10 UTC] Position already open \u2192 waiting"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
