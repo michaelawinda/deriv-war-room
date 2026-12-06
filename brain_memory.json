@@ -2288,6 +2288,17 @@
         "momentum": -1,
         "score": 86
       }
+    },
+    "22935217599": {
+      "direction": "CALL",
+      "stake": 25.0,
+      "features": {
+        "adx": 24.5,
+        "efficiency": 0.291,
+        "rsi": 52.9,
+        "momentum": 1,
+        "score": 92
+      }
     }
   },
   "last_loss_utc": "2026-12-04T06:45:22.668369+00:00",
@@ -2299,7 +2310,7 @@
     "2026-12-03": 35,
     "2026-12-04": 35,
     "2026-12-05": 35,
-    "2026-12-06": 34
+    "2026-12-06": 35
   },
   "daily_start_balance": {
     "2026-12-01": 9998.11,
@@ -2341,9 +2352,6 @@
     }
   ],
   "recent_logs": [
-    "[05:30 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BULLISH ADX 27.5 Eff 0.219 RSI 60.7 Mom 1 | 15m BULLISH | 2h BULLISH",
-    "[05:35 UTC] Connected | DOT92286262 | Bal $9690.57 | Stake $25.00 | Day +0.9%",
-    "[05:35 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BULLISH ADX 28.2 Eff 0.204 RSI 66.1 Mom 1 | 15m BULLISH | 2h BULLISH",
     "[05:40 UTC] Connected | DOT92286262 | Bal $9690.57 | Stake $25.00 | Day +0.9%",
     "[05:40 UTC] R_50 Score 98/60 (BULLISH) | 5m BULLISH ADX 28.8 Eff 0.305 RSI 61.4 Mom 1 | 15m BULLISH | 2h BULLISH",
     "[05:40 UTC] EXECUTED CALL R_50 | $25.0 | Score 98",
@@ -2420,7 +2428,10 @@
     "[08:10 UTC] Connected | DOT92286262 | Bal $9647.87 | Stake $25.00 | Day +0.5%",
     "[08:10 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BULLISH ADX 26.2 Eff 0.081 RSI 50.3 Mom 1 | 15m MIXED | 2h MIXED",
     "[08:15 UTC] Connected | DOT92286262 | Bal $9647.87 | Stake $25.00 | Day +0.5%",
-    "[08:15 UTC] R_50 Score 0/60 (MIXED) | 5m MIXED ADX 25.6 Eff 0.124 RSI 50.6 Mom -1 | 15m MIXED | 2h MIXED"
+    "[08:15 UTC] R_50 Score 0/60 (MIXED) | 5m MIXED ADX 25.6 Eff 0.124 RSI 50.6 Mom -1 | 15m MIXED | 2h MIXED",
+    "[08:20 UTC] Connected | DOT92286262 | Bal $9647.87 | Stake $25.00 | Day +0.5%",
+    "[08:20 UTC] R_50 Score 92/60 (BULLISH) | 5m BULLISH ADX 24.5 Eff 0.291 RSI 52.9 Mom 1 | 15m BULLISH | 2h MIXED",
+    "[08:20 UTC] EXECUTED CALL R_50 | $25.0 | Score 92"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
