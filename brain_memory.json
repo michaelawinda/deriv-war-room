@@ -2508,6 +2508,17 @@
         "momentum": -1,
         "score": 90
       }
+    },
+    "23022315739": {
+      "direction": "CALL",
+      "stake": 25.0,
+      "features": {
+        "adx": 18.8,
+        "efficiency": 0.238,
+        "rsi": 56.8,
+        "momentum": 1,
+        "score": 87
+      }
     }
   },
   "last_loss_utc": "2026-12-04T06:45:22.668369+00:00",
@@ -2520,7 +2531,7 @@
     "2026-12-04": 35,
     "2026-12-05": 35,
     "2026-12-06": 35,
-    "2026-12-07": 19
+    "2026-12-07": 20
   },
   "daily_start_balance": {
     "2026-12-01": 9998.11,
@@ -2563,9 +2574,6 @@
     }
   ],
   "recent_logs": [
-    "[01:20 UTC] Position already open \u2192 waiting",
-    "[01:25 UTC] Connected | DOT92286262 | Bal $9611.31 | Stake $25.00 | Day -0.6%",
-    "[01:25 UTC] R_50 Score 0/60 (NO_15M_ALIGN) | 5m BEARISH ADX 49.8 Eff 0.179 RSI 60.3 Mom -1 | 15m BULLISH | 2h BULLISH",
     "[01:30 UTC] Connected | DOT92286262 | Bal $9611.31 | Stake $25.00 | Day -0.6%",
     "[01:30 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BEARISH ADX 45.3 Eff 0.07 RSI 50.1 Mom -1 | 15m MIXED | 2h BULLISH",
     "[01:35 UTC] Connected | DOT92286262 | Bal $9611.31 | Stake $25.00 | Day -0.6%",
@@ -2642,7 +2650,10 @@
     "[04:00 UTC] Connected | DOT92286262 | Bal $9571.68 | Stake $25.00 | Day -1.0%",
     "[04:00 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BULLISH ADX 19.6 Eff 0.003 RSI 56.6 Mom 1 | 15m BULLISH | 2h BULLISH",
     "[04:05 UTC] Connected | DOT92286262 | Bal $9571.68 | Stake $25.00 | Day -1.0%",
-    "[04:05 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BULLISH ADX 19.7 Eff 0.195 RSI 57.5 Mom 1 | 15m BULLISH | 2h BULLISH"
+    "[04:05 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BULLISH ADX 19.7 Eff 0.195 RSI 57.5 Mom 1 | 15m BULLISH | 2h BULLISH",
+    "[04:10 UTC] Connected | DOT92286262 | Bal $9571.68 | Stake $25.00 | Day -1.0%",
+    "[04:10 UTC] R_50 Score 87/60 (BULLISH) | 5m BULLISH ADX 18.8 Eff 0.238 RSI 56.8 Mom 1 | 15m BULLISH | 2h BULLISH",
+    "[04:10 UTC] EXECUTED CALL R_50 | $25.0 | Score 87"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
