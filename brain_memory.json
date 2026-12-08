@@ -3126,8 +3126,6 @@
     }
   ],
   "recent_logs": [
-    "[10:05 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BULLISH ADX 15.4 Eff 0.028 RSI 53.6 Mom 1 | 15m BULLISH | 2h BEARISH",
-    "[10:10 UTC] Connected | DOT92286262 | Bal $9357.44 | Stake $25.00 | Day -2.0%",
     "[10:10 UTC] R_50 Score 0/60 (MIXED) | 5m MIXED ADX 14.4 Eff 0.06 RSI 50.9 Mom -1 | 15m BEARISH | 2h BEARISH",
     "[10:15 UTC] Connected | DOT92286262 | Bal $9357.44 | Stake $25.00 | Day -2.0%",
     "[10:15 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BULLISH ADX 15.2 Eff 0.164 RSI 57.2 Mom 1 | 15m BULLISH | 2h BEARISH",
@@ -3205,7 +3203,9 @@
     "[13:10 UTC] Connected | DOT92286262 | Bal $9379.55 | Stake $25.00 | Day -1.8%",
     "[13:10 UTC] Daily trade limit reached",
     "[13:15 UTC] Connected | DOT92286262 | Bal $9379.55 | Stake $25.00 | Day -1.8%",
-    "[13:15 UTC] Daily trade limit reached"
+    "[13:15 UTC] Daily trade limit reached",
+    "[13:20 UTC] Connected | DOT92286262 | Bal $9379.55 | Stake $25.00 | Day -1.8%",
+    "[13:20 UTC] Daily trade limit reached"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
