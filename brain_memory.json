@@ -2816,6 +2816,17 @@
         "momentum": -1,
         "score": 98
       }
+    },
+    "23128068319": {
+      "direction": "CALL",
+      "stake": 25.0,
+      "features": {
+        "adx": 18.0,
+        "efficiency": 0.303,
+        "rsi": 52.5,
+        "momentum": 1,
+        "score": 91
+      }
     }
   },
   "last_loss_utc": "2026-12-04T06:45:22.668369+00:00",
@@ -2829,7 +2840,7 @@
     "2026-12-05": 35,
     "2026-12-06": 35,
     "2026-12-07": 35,
-    "2026-12-08": 12
+    "2026-12-08": 13
   },
   "daily_start_balance": {
     "2026-12-01": 9998.11,
@@ -2873,9 +2884,6 @@
     }
   ],
   "recent_logs": [
-    "[01:05 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BULLISH ADX 19.4 Eff 0.07 RSI 53.5 Mom 1 | 15m BULLISH | 2h BEARISH",
-    "[01:10 UTC] Connected | DOT92286262 | Bal $9570.61 | Stake $25.00 | Day +0.2%",
-    "[01:10 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BULLISH ADX 18.2 Eff 0.124 RSI 54.0 Mom 1 | 15m BULLISH | 2h BEARISH",
     "[01:15 UTC] Connected | DOT92286262 | Bal $9570.61 | Stake $25.00 | Day +0.2%",
     "[01:15 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BEARISH ADX 17.6 Eff 0.167 RSI 49.3 Mom -1 | 15m MIXED | 2h BEARISH",
     "[01:20 UTC] Connected | DOT92286262 | Bal $9570.61 | Stake $25.00 | Day +0.2%",
@@ -2952,7 +2960,10 @@
     "[03:50 UTC] Connected | DOT92286262 | Bal $9483.81 | Stake $25.00 | Day -0.7%",
     "[03:50 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BULLISH ADX 20.6 Eff 0.035 RSI 50.7 Mom 1 | 15m BULLISH | 2h BULLISH",
     "[03:55 UTC] Connected | DOT92286262 | Bal $9483.81 | Stake $25.00 | Day -0.7%",
-    "[03:55 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BULLISH ADX 19.2 Eff 0.176 RSI 53.9 Mom 1 | 15m BULLISH | 2h BULLISH"
+    "[03:55 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BULLISH ADX 19.2 Eff 0.176 RSI 53.9 Mom 1 | 15m BULLISH | 2h BULLISH",
+    "[04:00 UTC] Connected | DOT92286262 | Bal $9483.81 | Stake $25.00 | Day -0.7%",
+    "[04:00 UTC] R_50 Score 91/60 (BULLISH) | 5m BULLISH ADX 18.0 Eff 0.303 RSI 52.5 Mom 1 | 15m BULLISH | 2h BULLISH",
+    "[04:00 UTC] EXECUTED CALL R_50 | $25.0 | Score 91"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
