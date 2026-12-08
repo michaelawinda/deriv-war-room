@@ -3036,6 +3036,17 @@
         "momentum": -1,
         "score": 90
       }
+    },
+    "23147773379": {
+      "direction": "CALL",
+      "stake": 25.0,
+      "features": {
+        "adx": 26.8,
+        "efficiency": 0.289,
+        "rsi": 56.6,
+        "momentum": 1,
+        "score": 90
+      }
     }
   },
   "last_loss_utc": "2026-12-04T06:45:22.668369+00:00",
@@ -3049,7 +3060,7 @@
     "2026-12-05": 35,
     "2026-12-06": 35,
     "2026-12-07": 35,
-    "2026-12-08": 32
+    "2026-12-08": 33
   },
   "daily_start_balance": {
     "2026-12-01": 9998.11,
@@ -3093,9 +3104,6 @@
     }
   ],
   "recent_logs": [
-    "[06:00 UTC] Connected | DOT92286262 | Bal $9516.23 | Stake $25.00 | Day -0.3%",
-    "[06:00 UTC] R_50 Score 0/60 (NO_15M_ALIGN) | 5m BULLISH ADX 25.1 Eff 0.056 RSI 44.9 Mom 1 | 15m BEARISH | 2h BEARISH",
-    "[06:05 UTC] Connected | DOT92286262 | Bal $9516.23 | Stake $25.00 | Day -0.3%",
     "[06:05 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BULLISH ADX 23.3 Eff 0.032 RSI 48.7 Mom 1 | 15m MIXED | 2h BEARISH",
     "[06:10 UTC] Connected | DOT92286262 | Bal $9516.23 | Stake $25.00 | Day -0.3%",
     "[06:10 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BEARISH ADX 22.0 Eff 0.095 RSI 43.7 Mom -1 | 15m BEARISH | 2h BEARISH",
@@ -3172,7 +3180,10 @@
     "[08:45 UTC] Connected | DOT92286262 | Bal $9407.44 | Stake $25.00 | Day -1.5%",
     "[08:45 UTC] R_50 Score 0/60 (MIXED) | 5m MIXED ADX 24.4 Eff 0.264 RSI 52.1 Mom -1 | 15m BULLISH | 2h BEARISH",
     "[08:50 UTC] Connected | DOT92286262 | Bal $9407.44 | Stake $25.00 | Day -1.5%",
-    "[08:50 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BULLISH ADX 26.1 Eff 0.199 RSI 59.4 Mom 1 | 15m BULLISH | 2h BEARISH"
+    "[08:50 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BULLISH ADX 26.1 Eff 0.199 RSI 59.4 Mom 1 | 15m BULLISH | 2h BEARISH",
+    "[08:55 UTC] Connected | DOT92286262 | Bal $9407.44 | Stake $25.00 | Day -1.5%",
+    "[08:55 UTC] R_50 Score 90/60 (BULLISH) | 5m BULLISH ADX 26.8 Eff 0.289 RSI 56.6 Mom 1 | 15m BULLISH | 2h BEARISH",
+    "[08:55 UTC] EXECUTED CALL R_50 | $25.0 | Score 90"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
