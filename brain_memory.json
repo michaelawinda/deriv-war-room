@@ -2873,8 +2873,6 @@
     }
   ],
   "recent_logs": [
-    "[00:55 UTC] R_50 Score 0/60 (MIXED) | 5m MIXED ADX 22.4 Eff 0.159 RSI 55.8 Mom -1 | 15m MIXED | 2h BEARISH",
-    "[01:00 UTC] Connected | DOT92286262 | Bal $9570.61 | Stake $25.00 | Day +0.2%",
     "[01:00 UTC] R_50 Score 0/60 (NO_15M_ALIGN) | 5m BEARISH ADX 20.9 Eff 0.112 RSI 52.0 Mom -1 | 15m BULLISH | 2h BEARISH",
     "[01:05 UTC] Connected | DOT92286262 | Bal $9570.61 | Stake $25.00 | Day +0.2%",
     "[01:05 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BULLISH ADX 19.4 Eff 0.07 RSI 53.5 Mom 1 | 15m BULLISH | 2h BEARISH",
@@ -2952,7 +2950,9 @@
     "[03:40 UTC] Position already open \u2192 waiting",
     "[03:45 UTC] Connected | DOT92286262 | Bal $9508.81 | Stake $25.00 | Day -0.4%",
     "[03:45 UTC] R_50 Score 98/60 (BEARISH) | 5m BEARISH ADX 23.6 Eff 0.312 RSI 40.8 Mom -1 | 15m BEARISH | 2h BEARISH",
-    "[03:45 UTC] EXECUTED PUT R_50 | $25.0 | Score 98"
+    "[03:45 UTC] EXECUTED PUT R_50 | $25.0 | Score 98",
+    "[03:50 UTC] Connected | DOT92286262 | Bal $9483.81 | Stake $25.00 | Day -0.7%",
+    "[03:50 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BULLISH ADX 20.6 Eff 0.035 RSI 50.7 Mom 1 | 15m BULLISH | 2h BULLISH"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
