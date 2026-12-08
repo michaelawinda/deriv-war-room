@@ -2937,6 +2937,17 @@
         "momentum": -1,
         "score": 89
       }
+    },
+    "23138621539": {
+      "direction": "PUT",
+      "stake": 25.0,
+      "features": {
+        "adx": 26.2,
+        "efficiency": 0.327,
+        "rsi": 38.3,
+        "momentum": -1,
+        "score": 100
+      }
     }
   },
   "last_loss_utc": "2026-12-04T06:45:22.668369+00:00",
@@ -2950,7 +2961,7 @@
     "2026-12-05": 35,
     "2026-12-06": 35,
     "2026-12-07": 35,
-    "2026-12-08": 23
+    "2026-12-08": 24
   },
   "daily_start_balance": {
     "2026-12-01": 9998.11,
@@ -2994,9 +3005,6 @@
     }
   ],
   "recent_logs": [
-    "[03:50 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BULLISH ADX 20.6 Eff 0.035 RSI 50.7 Mom 1 | 15m BULLISH | 2h BULLISH",
-    "[03:55 UTC] Connected | DOT92286262 | Bal $9483.81 | Stake $25.00 | Day -0.7%",
-    "[03:55 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BULLISH ADX 19.2 Eff 0.176 RSI 53.9 Mom 1 | 15m BULLISH | 2h BULLISH",
     "[04:00 UTC] Connected | DOT92286262 | Bal $9483.81 | Stake $25.00 | Day -0.7%",
     "[04:00 UTC] R_50 Score 91/60 (BULLISH) | 5m BULLISH ADX 18.0 Eff 0.303 RSI 52.5 Mom 1 | 15m BULLISH | 2h BULLISH",
     "[04:00 UTC] EXECUTED CALL R_50 | $25.0 | Score 91",
@@ -3073,7 +3081,10 @@
     "[06:35 UTC] Connected | DOT92286262 | Bal $9491.23 | Stake $25.00 | Day -0.6%",
     "[06:35 UTC] R_50 Score 0/60 (MIXED) | 5m MIXED ADX 24.5 Eff 0.08 RSI 42.0 Mom 1 | 15m MIXED | 2h BEARISH",
     "[06:40 UTC] Connected | DOT92286262 | Bal $9491.23 | Stake $25.00 | Day -0.6%",
-    "[06:40 UTC] R_50 Score 0/60 (MIXED) | 5m MIXED ADX 25.4 Eff 0.185 RSI 37.7 Mom 1 | 15m BEARISH | 2h BEARISH"
+    "[06:40 UTC] R_50 Score 0/60 (MIXED) | 5m MIXED ADX 25.4 Eff 0.185 RSI 37.7 Mom 1 | 15m BEARISH | 2h BEARISH",
+    "[06:45 UTC] Connected | DOT92286262 | Bal $9491.23 | Stake $25.00 | Day -0.6%",
+    "[06:45 UTC] R_50 Score 100/60 (BEARISH) | 5m BEARISH ADX 26.2 Eff 0.327 RSI 38.3 Mom -1 | 15m BEARISH | 2h BEARISH",
+    "[06:45 UTC] EXECUTED PUT R_50 | $25.0 | Score 100"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
