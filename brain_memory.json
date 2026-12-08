@@ -2871,6 +2871,17 @@
         "momentum": 1,
         "score": 91
       }
+    },
+    "23132010819": {
+      "direction": "PUT",
+      "stake": 25.0,
+      "features": {
+        "adx": 18.5,
+        "efficiency": 0.34,
+        "rsi": 39.1,
+        "momentum": -1,
+        "score": 96
+      }
     }
   },
   "last_loss_utc": "2026-12-04T06:45:22.668369+00:00",
@@ -2884,7 +2895,7 @@
     "2026-12-05": 35,
     "2026-12-06": 35,
     "2026-12-07": 35,
-    "2026-12-08": 17
+    "2026-12-08": 18
   },
   "daily_start_balance": {
     "2026-12-01": 9998.11,
@@ -2928,9 +2939,6 @@
     }
   ],
   "recent_logs": [
-    "[02:15 UTC] R_50 Score 91/60 (BULLISH) | 5m BULLISH ADX 21.9 Eff 0.316 RSI 59.4 Mom 1 | 15m BULLISH | 2h BULLISH",
-    "[02:15 UTC] EXECUTED CALL R_50 | $25.0 | Score 91",
-    "[02:20 UTC] Connected | DOT92286262 | Bal $9564.71 | Stake $25.00 | Day +0.2%",
     "[02:20 UTC] Position already open \u2192 waiting",
     "[02:25 UTC] Connected | DOT92286262 | Bal $9564.71 | Stake $25.00 | Day +0.2%",
     "[02:25 UTC] R_50 Score 96/60 (BULLISH) | 5m BULLISH ADX 20.8 Eff 0.637 RSI 59.1 Mom 1 | 15m BULLISH | 2h BULLISH",
@@ -3007,7 +3015,10 @@
     "[04:55 UTC] Connected | DOT92286262 | Bal $9453.03 | Stake $25.00 | Day -1.0%",
     "[04:55 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BEARISH ADX 15.6 Eff 0.039 RSI 43.8 Mom -1 | 15m BEARISH | 2h BEARISH",
     "[05:00 UTC] Connected | DOT92286262 | Bal $9453.03 | Stake $25.00 | Day -1.0%",
-    "[05:00 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BEARISH ADX 17.8 Eff 0.182 RSI 39.1 Mom -1 | 15m BEARISH | 2h BEARISH"
+    "[05:00 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BEARISH ADX 17.8 Eff 0.182 RSI 39.1 Mom -1 | 15m BEARISH | 2h BEARISH",
+    "[05:05 UTC] Connected | DOT92286262 | Bal $9453.03 | Stake $25.00 | Day -1.0%",
+    "[05:05 UTC] R_50 Score 96/60 (BEARISH) | 5m BEARISH ADX 18.5 Eff 0.34 RSI 39.1 Mom -1 | 15m BEARISH | 2h BEARISH",
+    "[05:05 UTC] EXECUTED PUT R_50 | $25.0 | Score 96"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
