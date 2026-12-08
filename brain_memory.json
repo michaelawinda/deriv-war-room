@@ -2992,6 +2992,17 @@
         "momentum": -1,
         "score": 98
       }
+    },
+    "23143847759": {
+      "direction": "CALL",
+      "stake": 25.0,
+      "features": {
+        "adx": 23.2,
+        "efficiency": 0.233,
+        "rsi": 52.3,
+        "momentum": 1,
+        "score": 86
+      }
     }
   },
   "last_loss_utc": "2026-12-04T06:45:22.668369+00:00",
@@ -3005,7 +3016,7 @@
     "2026-12-05": 35,
     "2026-12-06": 35,
     "2026-12-07": 35,
-    "2026-12-08": 28
+    "2026-12-08": 29
   },
   "daily_start_balance": {
     "2026-12-01": 9998.11,
@@ -3049,9 +3060,6 @@
     }
   ],
   "recent_logs": [
-    "[05:05 UTC] R_50 Score 96/60 (BEARISH) | 5m BEARISH ADX 18.5 Eff 0.34 RSI 39.1 Mom -1 | 15m BEARISH | 2h BEARISH",
-    "[05:05 UTC] EXECUTED PUT R_50 | $25.0 | Score 96",
-    "[05:10 UTC] Connected | DOT92286262 | Bal $9475.08 | Stake $25.00 | Day -0.8%",
     "[05:10 UTC] R_50 Score 91/60 (BEARISH) | 5m BEARISH ADX 19.4 Eff 0.463 RSI 36.0 Mom -1 | 15m BEARISH | 2h BEARISH",
     "[05:10 UTC] EXECUTED PUT R_50 | $25.0 | Score 91",
     "[05:15 UTC] Connected | DOT92286262 | Bal $9450.08 | Stake $25.00 | Day -1.0%",
@@ -3128,7 +3136,10 @@
     "[07:50 UTC] Connected | DOT92286262 | Bal $9460.33 | Stake $25.00 | Day -0.9%",
     "[07:50 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BEARISH ADX 25.1 Eff 0.2 RSI 40.6 Mom -1 | 15m BEARISH | 2h BEARISH",
     "[07:55 UTC] Connected | DOT92286262 | Bal $9460.33 | Stake $25.00 | Day -0.9%",
-    "[07:55 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BEARISH ADX 24.1 Eff 0.018 RSI 42.8 Mom -1 | 15m BEARISH | 2h BEARISH"
+    "[07:55 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BEARISH ADX 24.1 Eff 0.018 RSI 42.8 Mom -1 | 15m BEARISH | 2h BEARISH",
+    "[08:00 UTC] Connected | DOT92286262 | Bal $9460.33 | Stake $25.00 | Day -0.9%",
+    "[08:00 UTC] R_50 Score 86/60 (BULLISH) | 5m BULLISH ADX 23.2 Eff 0.233 RSI 52.3 Mom 1 | 15m BULLISH | 2h BEARISH",
+    "[08:00 UTC] EXECUTED CALL R_50 | $25.0 | Score 86"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
