@@ -3432,6 +3432,17 @@
         "momentum": -1,
         "score": 82
       }
+    },
+    "23269425179": {
+      "direction": "PUT",
+      "stake": 25.0,
+      "features": {
+        "adx": 15.0,
+        "efficiency": 0.299,
+        "rsi": 44.4,
+        "momentum": -1,
+        "score": 86
+      }
     }
   },
   "last_loss_utc": "2026-12-04T06:45:22.668369+00:00",
@@ -3446,7 +3457,7 @@
     "2026-12-06": 35,
     "2026-12-07": 35,
     "2026-12-08": 35,
-    "2026-12-09": 33
+    "2026-12-09": 34
   },
   "daily_start_balance": {
     "2026-12-01": 9998.11,
@@ -3491,9 +3502,6 @@
     }
   ],
   "recent_logs": [
-    "[08:35 UTC] R_50 Score 94/60 (BEARISH) | 5m BEARISH ADX 38.7 Eff 0.581 RSI 22.4 Mom -1 | 15m BEARISH | 2h BEARISH",
-    "[08:35 UTC] EXECUTED PUT R_50 | $25.0 | Score 94",
-    "[08:40 UTC] Connected | DOT92286262 | Bal $9372.34 | Stake $25.00 | Day -0.1%",
     "[08:40 UTC] Position already open \u2192 waiting",
     "[08:45 UTC] Connected | DOT92286262 | Bal $9419.39 | Stake $25.00 | Day +0.4%",
     "[08:45 UTC] R_50 Score 94/60 (BEARISH) | 5m BEARISH ADX 42.0 Eff 0.52 RSI 27.8 Mom -1 | 15m BEARISH | 2h BEARISH",
@@ -3570,7 +3578,10 @@
     "[11:15 UTC] Connected | DOT92286262 | Bal $9401.99 | Stake $25.00 | Day +0.2%",
     "[11:15 UTC] R_50 Score 0/60 (NO_15M_ALIGN) | 5m BULLISH ADX 14.5 Eff 0.127 RSI 52.8 Mom 1 | 15m BEARISH | 2h BEARISH",
     "[11:20 UTC] Connected | DOT92286262 | Bal $9401.99 | Stake $25.00 | Day +0.2%",
-    "[11:20 UTC] R_50 Score 0/60 (NO_15M_ALIGN) | 5m BULLISH ADX 14.0 Eff 0.121 RSI 51.2 Mom 1 | 15m BEARISH | 2h BEARISH"
+    "[11:20 UTC] R_50 Score 0/60 (NO_15M_ALIGN) | 5m BULLISH ADX 14.0 Eff 0.121 RSI 51.2 Mom 1 | 15m BEARISH | 2h BEARISH",
+    "[11:25 UTC] Connected | DOT92286262 | Bal $9401.99 | Stake $25.00 | Day +0.2%",
+    "[11:25 UTC] R_50 Score 86/60 (BEARISH) | 5m BEARISH ADX 15.0 Eff 0.299 RSI 44.4 Mom -1 | 15m BEARISH | 2h BEARISH",
+    "[11:25 UTC] EXECUTED PUT R_50 | $25.0 | Score 86"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
