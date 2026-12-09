@@ -3092,7 +3092,8 @@
     "2026-12-05": 9583.41,
     "2026-12-06": 9603.14,
     "2026-12-07": 9669.98,
-    "2026-12-08": 9548.5
+    "2026-12-08": 9548.5,
+    "2026-12-09": 9379.55
   },
   "min_score": 60,
   "current_stake": 0.35,
@@ -3126,8 +3127,6 @@
     }
   ],
   "recent_logs": [
-    "[20:45 UTC] Connected | DOT92286262 | Bal $9379.55 | Stake $25.00 | Day -1.8%",
-    "[20:45 UTC] Daily trade limit reached",
     "[20:50 UTC] Connected | DOT92286262 | Bal $9379.55 | Stake $25.00 | Day -1.8%",
     "[20:50 UTC] Daily trade limit reached",
     "[20:55 UTC] Connected | DOT92286262 | Bal $9379.55 | Stake $25.00 | Day -1.8%",
@@ -3205,7 +3204,9 @@
     "[23:50 UTC] Connected | DOT92286262 | Bal $9379.55 | Stake $25.00 | Day -1.8%",
     "[23:50 UTC] Daily trade limit reached",
     "[23:55 UTC] Connected | DOT92286262 | Bal $9379.55 | Stake $25.00 | Day -1.8%",
-    "[23:55 UTC] Daily trade limit reached"
+    "[23:55 UTC] Daily trade limit reached",
+    "[00:00 UTC] Connected | DOT92286262 | Bal $9379.55 | Stake $25.00 | Day +0.0%",
+    "[00:00 UTC] R_50 Score 0/60 (WEAK_REGIME) | 5m BULLISH ADX 13.0 Eff 0.095 RSI 57.7 Mom 1 | 15m BULLISH | 2h BEARISH"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
