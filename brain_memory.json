@@ -3741,8 +3741,6 @@
     }
   ],
   "recent_logs": [
-    "[04:45 UTC] R_50 Score 0/62 (WEAK_REGIME) | 5m BEARISH ADX 13.8 Eff 0.426 RSI 38.7 Mom -1 | 15m BEARISH | 2h MIXED",
-    "[04:50 UTC] Connected | DOT92286262 | Bal $9337.36 | Stake $25.00 | Day -0.7%",
     "[04:50 UTC] R_50 Score 0/62 (MIXED) | 5m MIXED ADX 12.8 Eff 0.196 RSI 48.9 Mom 1 | 15m BEARISH | 2h BULLISH",
     "[04:55 UTC] Connected | DOT92286262 | Bal $9337.36 | Stake $25.00 | Day -0.7%",
     "[04:55 UTC] R_50 Score 0/62 (WEAK_REGIME) | 5m BULLISH ADX 11.7 Eff 0.022 RSI 50.8 Mom 1 | 15m MIXED | 2h BULLISH",
@@ -3820,7 +3818,9 @@
     "[07:30 UTC] Connected | DOT92286262 | Bal $9463.82 | Stake $25.00 | Day +0.7%",
     "[07:30 UTC] Max consecutive losses \u2192 resting",
     "[07:35 UTC] Connected | DOT92286262 | Bal $9463.82 | Stake $25.00 | Day +0.7%",
-    "[07:35 UTC] Max consecutive losses \u2192 resting"
+    "[07:35 UTC] Max consecutive losses \u2192 resting",
+    "[07:40 UTC] Connected | DOT92286262 | Bal $9463.82 | Stake $25.00 | Day +0.7%",
+    "[07:40 UTC] Max consecutive losses \u2192 resting"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
