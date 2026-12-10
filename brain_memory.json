@@ -3465,6 +3465,17 @@
         "momentum": 1,
         "score": 94
       }
+    },
+    "23334998559": {
+      "direction": "CALL",
+      "stake": 25.0,
+      "features": {
+        "adx": 37.5,
+        "efficiency": 0.466,
+        "rsi": 71.0,
+        "momentum": 1,
+        "score": 98
+      }
     }
   },
   "last_loss_utc": "2026-12-04T06:45:22.668369+00:00",
@@ -3480,7 +3491,7 @@
     "2026-12-07": 35,
     "2026-12-08": 35,
     "2026-12-09": 35,
-    "2026-12-10": 1
+    "2026-12-10": 2
   },
   "daily_start_balance": {
     "2026-12-01": 9998.11,
@@ -3526,9 +3537,6 @@
     }
   ],
   "recent_logs": [
-    "[20:50 UTC] Daily trade limit reached",
-    "[20:55 UTC] Connected | DOT92286262 | Bal $9399.04 | Stake $25.00 | Day +0.2%",
-    "[20:55 UTC] Daily trade limit reached",
     "[21:00 UTC] Connected | DOT92286262 | Bal $9399.04 | Stake $25.00 | Day +0.2%",
     "[21:00 UTC] Daily trade limit reached",
     "[21:05 UTC] Connected | DOT92286262 | Bal $9399.04 | Stake $25.00 | Day +0.2%",
@@ -3605,7 +3613,10 @@
     "[00:00 UTC] R_50 Score 94/60 (BULLISH) | 5m BULLISH ADX 34.1 Eff 0.237 RSI 61.9 Mom 1 | 15m BULLISH | 2h BULLISH",
     "[00:00 UTC] EXECUTED CALL R_50 | $25.0 | Score 94",
     "[00:05 UTC] Connected | DOT92286262 | Bal $9374.04 | Stake $25.00 | Day -0.3%",
-    "[00:05 UTC] Position already open \u2192 waiting"
+    "[00:05 UTC] Position already open \u2192 waiting",
+    "[00:10 UTC] Connected | DOT92286262 | Bal $9421.15 | Stake $25.00 | Day +0.2%",
+    "[00:10 UTC] R_50 Score 98/60 (BULLISH) | 5m BULLISH ADX 37.5 Eff 0.466 RSI 71.0 Mom 1 | 15m BULLISH | 2h BULLISH",
+    "[00:10 UTC] EXECUTED CALL R_50 | $25.0 | Score 98"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
