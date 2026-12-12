@@ -3743,8 +3743,6 @@
     }
   ],
   "recent_logs": [
-    "[01:00 UTC] Connected | DOT92286262 | Bal $9463.82 | Stake $25.00 | Day +0.0%",
-    "[01:00 UTC] Max consecutive losses \u2192 resting",
     "[01:05 UTC] Connected | DOT92286262 | Bal $9463.82 | Stake $25.00 | Day +0.0%",
     "[01:05 UTC] Max consecutive losses \u2192 resting",
     "[01:10 UTC] Connected | DOT92286262 | Bal $9463.82 | Stake $25.00 | Day +0.0%",
@@ -3822,7 +3820,9 @@
     "[04:10 UTC] Connected | DOT92286262 | Bal $9463.82 | Stake $25.00 | Day +0.0%",
     "[04:10 UTC] Max consecutive losses \u2192 resting",
     "[04:15 UTC] Connected | DOT92286262 | Bal $9463.82 | Stake $25.00 | Day +0.0%",
-    "[04:15 UTC] Max consecutive losses \u2192 resting"
+    "[04:15 UTC] Max consecutive losses \u2192 resting",
+    "[04:20 UTC] Connected | DOT92286262 | Bal $9463.82 | Stake $25.00 | Day +0.0%",
+    "[04:20 UTC] Max consecutive losses \u2192 resting"
   ],
   "learned_rules": [
     "High conviction only \u2013 quality over quantity",
